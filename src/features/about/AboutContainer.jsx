@@ -4,6 +4,8 @@ import FlipCard from '../../common/FlipCard.jsx'
 import TiltCard from '../../common/TiltCard.jsx'
 import Icon from '../../utils/iconMap.jsx'
 import { WHY_CHOOSE_US } from '../../constant/siteData.js'
+import ContactContainer from '../contact/ContactContainer.jsx'
+import FaqContainer from '../faq/FaqContainer.jsx'
 
 const cardBase =
   'glossy-surface p-6 rounded-xl shadow-sm border h-full flex flex-col items-center justify-center text-center'
@@ -16,12 +18,13 @@ const MISSION_STATS = [
 
 const AboutContainer = () => {
   return (
-    <section
-      id="about"
-      className="py-12 md:py-16 px-4 md:px-6 bg-slate-50 dark:bg-slate-950 transition-colors duration-300"
-      style={{ scrollMarginTop: 72 }}
-    >
-      <div className="max-w-7xl mx-auto">
+    <>
+      <section
+        id="about"
+        className="py-12 md:py-16 px-4 md:px-6 bg-slate-50 dark:bg-slate-950 transition-colors duration-300"
+        style={{ scrollMarginTop: 72 }}
+      >
+        <div className="max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-10 items-center mb-16 md:mb-20">
           <Reveal className="lg:col-span-3">
             <span className="text-blue-600 dark:text-blue-400 text-xs font-semibold uppercase tracking-widest mb-3 inline-block">
@@ -124,9 +127,13 @@ const AboutContainer = () => {
               </TiltCard>
             </Reveal>
           ))}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      <ContactContainer />
+      <FaqContainer />
+    </>
   )
 }
 

@@ -11,7 +11,11 @@ const FaqContainer = () => {
   const openIndex = useSelector((s) => s.faq.openIndex)
 
   return (
-    <section className="py-12 md:py-16 px-4 md:px-6 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
+    <section
+      id="faq"
+      style={{ scrollMarginTop: 72 }}
+      className="py-12 md:py-16 px-4 md:px-6 bg-slate-50 dark:bg-slate-950 transition-colors duration-300"
+    >
       <div className="max-w-3xl mx-auto">
         <Reveal className="text-center mb-10 md:mb-12">
           <motion.div

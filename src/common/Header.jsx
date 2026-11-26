@@ -201,7 +201,6 @@ const Header = () => {
           <Link to="/blog"      className="nav-link cursor-pointer">Blog</Link>
           <Link to="/portfolio" className="nav-link cursor-pointer">Portfolio</Link>
           <Link to="/careers"   className="nav-link cursor-pointer">Careers</Link>
-          <Link to="/contact"   className="nav-link cursor-pointer">Contact</Link>
         </div>
 
         {/* ── Right: theme + user/login + CTA ─────────────────────────── */}
@@ -250,7 +249,7 @@ const Header = () => {
           {/* Get a Quote CTA */}
           <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
             <Link
-              to="/contact"
+              to="/about#contact"
               className="cursor-pointer btn-glossy bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white text-xs md:text-sm font-semibold px-4 md:px-5 py-2 rounded-lg shadow-glossy transition flex items-center gap-1.5"
             >
               Get a Quote

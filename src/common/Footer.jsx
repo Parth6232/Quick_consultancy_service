@@ -9,8 +9,8 @@ const COMPANY_LINKS = [
   { label: 'About Us', to: '/about' },
   { label: 'Our Services', to: '/services' },
   { label: 'Careers', to: '/careers' },
-  { label: 'Get a Quote', to: '/contact' },
-  { label: 'FAQs', to: '/contact' },
+  { label: 'Get a Quote', to: '/about#contact' },
+  { label: 'FAQs', to: '/about#faq' },
 ]
 
 const SOCIALS = [

@@ -1,8 +1,7 @@
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import HomePage from '../pages/HomePage.jsx'
 import AboutPage from '../pages/AboutPage.jsx'
 import ServicesPage from '../pages/ServicesPage.jsx'
-import ContactPage from '../pages/ContactPage.jsx'
 import BlogPage from '../pages/BlogPage.jsx'
 import BlogDetailPage from '../pages/BlogDetailPage.jsx'
 import CreateBlogPage from '../pages/CreateBlogPage.jsx'
@@ -20,13 +19,18 @@ import JobDetailPage from '../pages/JobDetailPage.jsx'
 import CreateJobPage from '../pages/CreateJobPage.jsx'
 import AdminApplicationsPage from '../pages/AdminApplicationsPage.jsx'
 
+const ContactRedirect = () => {
+  const location = useLocation()
+  return <Navigate to={`/about${location.search}#contact`} replace />
+}
+
 const AppRoutes = () => {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/about" element={<AboutPage />} />
       <Route path="/services" element={<ServicesPage />} />
-      <Route path="/contact" element={<ContactPage />} />
+      <Route path="/contact" element={<ContactRedirect />} />
       <Route path="/blog" element={<BlogPage />} />
       <Route path="/blog/:id" element={<BlogDetailPage />} />
       <Route

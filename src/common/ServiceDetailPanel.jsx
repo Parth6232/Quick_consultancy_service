@@ -42,7 +42,7 @@ const ServiceDetailPanel = ({ serviceId, onClose }) => {
   const handleConsultationClick = () => {
     onClose()
     setTimeout(() => {
-      navigate(`/contact?service=${serviceId}`)
+      navigate(`/about?service=${serviceId}#contact`)
     }, 300)
   }
 
