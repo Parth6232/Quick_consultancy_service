@@ -7,6 +7,7 @@ import { useCreateJobMutation, useUpdateJobMutation, useGetJobByIdQuery } from '
 import Reveal from '../../common/Reveal'
 import Icon from '../../utils/iconMap'
 import { unescapeNewlines } from '../../utils/formatText'
+import ImageCropperModal from '../../common/ImageCropperModal'
 
 const jobSchema = z.object({
   title: z.string().min(3, 'Title must be at least 3 characters'),
@@ -36,12 +37,16 @@ const CreateJobContainer = () => {
   const [imageError, setImageError] = useState(null)
   const [isDragging, setIsDragging] = useState(false)
 
+  // Cropper states
+  const [cropperOpen, setCropperOpen] = useState(false)
+  const [cropperFile, setCropperFile] = useState(null)
+  const [cropperSrc, setCropperSrc] = useState('')
+
   const {
     register,
     handleSubmit,
     reset,
     watch,
-    setValue,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(jobSchema),
@@ -89,7 +94,7 @@ const CreateJobContainer = () => {
     }
   }, [previewUrl])
 
-  const handleFileChange = (file) => {
+  const validateAndOpenCropper = (file) => {
     setImageError(null)
     if (!file) return
 
@@ -103,13 +108,53 @@ const CreateJobContainer = () => {
       return
     }
 
+    setCropperFile(file)
+    setCropperSrc('')
+    setCropperOpen(true)
+  }
+
+  const handleCropConfirm = (croppedFile) => {
     if (previewUrl && previewUrl.startsWith('blob:')) {
       URL.revokeObjectURL(previewUrl)
     }
-
-    setCoverImageFile(file)
-    setPreviewUrl(URL.createObjectURL(file))
+    setCoverImageFile(croppedFile)
+    setPreviewUrl(URL.createObjectURL(croppedFile))
     setRemoveCoverImage(false)
+    setCropperOpen(false)
+    setCropperFile(null)
+    setCropperSrc('')
+  }
+
+  const handleCropSkip = () => {
+    // Use the original file without cropping
+    if (cropperFile) {
+      if (previewUrl && previewUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(previewUrl)
+      }
+      setCoverImageFile(cropperFile)
+      setPreviewUrl(URL.createObjectURL(cropperFile))
+      setRemoveCoverImage(false)
+    }
+    setCropperOpen(false)
+    setCropperFile(null)
+    setCropperSrc('')
+  }
+
+  const handleCropCancel = () => {
+    setCropperOpen(false)
+    setCropperFile(null)
+    setCropperSrc('')
+  }
+
+  const handleAdjust = () => {
+    if (coverImageFile) {
+      setCropperFile(coverImageFile)
+      setCropperSrc('')
+    } else if (jobData?.coverImage) {
+      setCropperFile(null)
+      setCropperSrc(jobData.coverImage)
+    }
+    setCropperOpen(true)
   }
 
   const handleDragOver = (e) => {
@@ -127,7 +172,7 @@ const CreateJobContainer = () => {
     setIsDragging(false)
     const file = e.dataTransfer.files?.[0]
     if (file) {
-      handleFileChange(file)
+      validateAndOpenCropper(file)
     }
   }
 
@@ -210,7 +255,7 @@ const CreateJobContainer = () => {
         <Link to="/careers" className="inline-flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400 mb-8 transition-colors">
           <Icon name="FaArrowLeft" /> Back to careers
         </Link>
-        
+
         <div className="bg-white dark:bg-slate-800 rounded-3xl p-6 md:p-10 shadow-sm border border-gray-100 dark:border-slate-700/60">
           <h1 className="text-2xl md:text-3xl font-bold text-slate-900 dark:text-white mb-2">
             {isEditMode ? 'Edit Job Posting' : 'Post a New Job'}
@@ -242,7 +287,15 @@ const CreateJobContainer = () => {
                         alt="Cover preview"
                         className="w-full h-full object-cover"
                       />
-                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
+                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                        <button
+                          type="button"
+                          onClick={handleAdjust}
+                          className="cursor-pointer px-3 py-1.5 bg-blue-600/90 hover:bg-blue-600 text-white text-xs font-semibold rounded-lg shadow-sm transition backdrop-blur-sm flex items-center gap-1.5"
+                        >
+                          <Icon name="FaCropSimple" className="text-xs" />
+                          Adjust
+                        </button>
                         <label
                           htmlFor="coverImageInput"
                           className="cursor-pointer px-3.5 py-1.5 bg-white/90 hover:bg-white text-slate-800 text-xs font-semibold rounded-lg shadow-sm transition backdrop-blur-sm"
@@ -270,6 +323,14 @@ const CreateJobContainer = () => {
                     </div>
 
                     <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={handleAdjust}
+                        className="cursor-pointer text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
+                      >
+                        <Icon name="FaCropSimple" className="text-[10px]" /> Adjust Crop
+                      </button>
+                      <span className="text-xs text-gray-300 dark:text-gray-600">•</span>
                       <label
                         htmlFor="coverImageInput"
                         className="cursor-pointer text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline"
@@ -311,7 +372,7 @@ const CreateJobContainer = () => {
                         or drag and drop
                       </div>
                       <p className="text-xs text-gray-500 dark:text-gray-400">
-                        Recommended 1200 × 600 px (2:1) · JPG, PNG or WebP · max 10MB
+                        You can zoom and crop after choosing — frame is 2:1 (1200 × 600 px)
                       </p>
                     </div>
                   </div>
@@ -324,7 +385,7 @@ const CreateJobContainer = () => {
                   className="sr-only"
                   onChange={(e) => {
                     const file = e.target.files?.[0]
-                    if (file) handleFileChange(file)
+                    if (file) validateAndOpenCropper(file)
                     e.target.value = ''
                   }}
                 />
@@ -445,7 +506,7 @@ const CreateJobContainer = () => {
                 />
                 {errors.description && <p className="mt-1 text-xs text-red-500">{errors.description.message}</p>}
               </div>
-              
+
               {/* Is Active Toggle */}
               {isEditMode && (
                 <div className="md:col-span-2 flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-gray-200 dark:border-slate-700">
@@ -488,6 +549,21 @@ const CreateJobContainer = () => {
           </form>
         </div>
       </Reveal>
+
+      {/* Image Cropper Modal */}
+      {cropperOpen && (
+        <ImageCropperModal
+          file={cropperFile || undefined}
+          src={cropperSrc || undefined}
+          aspect={2 / 1}
+          outputWidth={1200}
+          allowSkip={Boolean(cropperFile)}
+          title="Adjust cover image"
+          onConfirm={handleCropConfirm}
+          onCancel={handleCropCancel}
+          onSkip={cropperFile ? handleCropSkip : undefined}
+        />
+      )}
     </section>
   )
 }

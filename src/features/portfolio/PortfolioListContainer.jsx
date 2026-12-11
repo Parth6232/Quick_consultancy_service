@@ -9,7 +9,7 @@ import Icon from '../../utils/iconMap.jsx'
 
 // ── Skeleton Card ──────────────────────────────────────────────────────────
 const SkeletonCard = () => (
-  <div className="rounded-2xl overflow-hidden bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700/60 animate-pulse" style={{ height: 320 }}>
+  <div className="rounded-2xl overflow-hidden bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700/60 animate-pulse aspect-[4/3]">
     <div className="h-full bg-gray-200 dark:bg-slate-700" />
   </div>
 )
@@ -65,49 +65,51 @@ const CardFront = ({ item }) => {
 
 // ── Flip Card Back ─────────────────────────────────────────────────────────
 const CardBack = ({ item }) => (
-  <div className="w-full h-full flex flex-col justify-between rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 dark:from-slate-950 dark:via-slate-800 dark:to-slate-950 border border-slate-700 p-5 shadow-glossy-lg">
+  <div className="w-full h-full flex flex-col justify-between rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 dark:from-slate-950 dark:via-slate-800 dark:to-slate-950 border border-slate-700 p-4 sm:p-5 shadow-glossy-lg overflow-hidden">
     {/* Accent lines */}
     <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ background: 'radial-gradient(ellipse at top left, #3b82f6 0%, transparent 60%)' }} />
 
-    <div>
-      <div className="flex items-start justify-between gap-2 mb-3">
-        <h3 className="text-white font-bold text-base leading-snug">{item.title}</h3>
+    <div className="min-h-0 flex-1 overflow-hidden">
+      <div className="flex items-start justify-between gap-2 mb-1.5">
+        <h3 className="text-white font-bold text-sm sm:text-base leading-snug line-clamp-1">{item.title}</h3>
         {item.category && (
           <span className="shrink-0 bg-emerald-500/20 text-emerald-400 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-500/30">
             {item.category}
           </span>
         )}
       </div>
-      <p className="text-slate-300 text-xs leading-relaxed line-clamp-5">{item.description}</p>
+      <p className="text-slate-300 text-xs leading-relaxed line-clamp-3 sm:line-clamp-4">{item.description}</p>
     </div>
 
-    <div className="space-y-2">
+    <div className="space-y-1.5 pt-2 shrink-0">
       {item.client && (
-        <p className="text-xs text-slate-400 flex items-center gap-1.5">
-          <Icon name="FaUser" className="text-blue-400" />
-          <span className="font-medium text-slate-300">{item.client}</span>
+        <p className="text-xs text-slate-400 flex items-center gap-1.5 truncate">
+          <Icon name="FaUser" className="text-blue-400 shrink-0" />
+          <span className="font-medium text-slate-300 truncate">{item.client}</span>
         </p>
       )}
-      {item.link && (
-        <a
-          href={item.link}
-          target="_blank"
-          rel="noopener noreferrer"
+      <div className="flex flex-wrap gap-2 pt-0.5">
+        {item.link && (
+          <a
+            href={item.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            className="inline-flex items-center gap-1.5 bg-gradient-to-r from-blue-600 to-emerald-500 hover:from-blue-500 hover:to-emerald-400 text-white text-xs font-semibold px-3 py-1.5 rounded-xl transition active:scale-95 shadow-glossy"
+          >
+            <Icon name="FaLink" className="text-[10px]" />
+            Visit Project
+          </a>
+        )}
+        <Link
+          to={`/portfolio/${item._id}`}
           onClick={(e) => e.stopPropagation()}
-          className="inline-flex items-center gap-2 mt-2 bg-gradient-to-r from-blue-600 to-emerald-500 hover:from-blue-500 hover:to-emerald-400 text-white text-xs font-semibold px-4 py-2 rounded-xl transition active:scale-95 shadow-glossy"
+          className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3 py-1.5 rounded-xl transition active:scale-95 border border-white/20"
         >
-          <Icon name="FaLink" className="text-[10px]" />
-          Visit Project
-        </a>
-      )}
-      <Link
-        to={`/portfolio/${item._id}`}
-        onClick={(e) => e.stopPropagation()}
-        className="inline-flex items-center gap-2 mt-2 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-4 py-2 rounded-xl transition active:scale-95 border border-white/20"
-      >
-        <Icon name="FaExpand" className="text-[10px]" />
-        View Details
-      </Link>
+          <Icon name="FaExpand" className="text-[10px]" />
+          View Details
+        </Link>
+      </div>
     </div>
   </div>
 )
@@ -150,7 +152,7 @@ const PortfolioCard = ({ item, isAdmin }) => {
 
       <TiltCard maxTilt={6}>
         <FlipCard
-          height={320}
+          aspectRatio="4 / 3"
           front={<CardFront item={item} />}
           back={<CardBack item={item} />}
         />

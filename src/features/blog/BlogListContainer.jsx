@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -6,11 +7,12 @@ import TiltCard from '../../common/TiltCard.jsx'
 import GradientBorderCard from '../../common/GradientBorderCard.jsx'
 import Reveal from '../../common/Reveal.jsx'
 import Icon from '../../utils/iconMap.jsx'
+import ShareModal from '../../common/ShareModal.jsx'
 
 // ── Skeleton Card ──────────────────────────────────────────────────────────
 const SkeletonCard = () => (
   <div className="rounded-xl overflow-hidden bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700/60 animate-pulse">
-    <div className="h-48 bg-gray-200 dark:bg-slate-700" />
+    <div className="aspect-video bg-gray-200 dark:bg-slate-700" />
     <div className="p-5 space-y-3">
       <div className="h-4 bg-gray-200 dark:bg-slate-700 rounded w-3/4" />
       <div className="h-3 bg-gray-200 dark:bg-slate-700 rounded w-full" />
@@ -24,7 +26,7 @@ const SkeletonCard = () => (
 )
 
 // ── Blog Card ──────────────────────────────────────────────────────────────
-const BlogCard = ({ post, index, isAdmin }) => {
+const BlogCard = ({ post, index, isAdmin, onShare }) => {
   const excerpt = post.content?.length > 120 ? post.content.slice(0, 120) + '…' : post.content
   const [likeBlog] = useLikeBlogMutation()
   const [deleteBlog, { isLoading: isDeleting }] = useDeleteBlogMutation()
@@ -53,27 +55,45 @@ const BlogCard = ({ post, index, isAdmin }) => {
   return (
     <Reveal delay={index * 0.07}>
       <div className="relative h-full">
-        {/* Sirf admin ko Edit/Delete dikhega, baaki kisi user ko nahi */}
-        {isAdmin && (
-          <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5">
-            <Link
-              to={`/blog/edit/${post._id}`}
-              onClick={(e) => e.stopPropagation()}
-              title="Edit post"
-              className="cursor-pointer w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/90 text-blue-600 dark:text-blue-400 backdrop-blur-sm flex items-center justify-center shadow hover:bg-white dark:hover:bg-slate-900 transition"
-            >
-              <Icon name="FaPenToSquare" className="text-xs" />
-            </Link>
-            <button
-              onClick={handleDelete}
-              disabled={isDeleting}
-              title="Delete post"
-              className="cursor-pointer w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/90 text-red-600 dark:text-red-400 backdrop-blur-sm flex items-center justify-center shadow hover:bg-white dark:hover:bg-slate-900 transition"
-            >
-              <Icon name="FaTrash" className="text-xs" />
-            </button>
-          </div>
-        )}
+        {/* Top-right actions: Share for everyone, Edit/Delete for admin */}
+        <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+              onShare()
+            }}
+            title="Share post"
+            aria-label="Share post"
+            className="cursor-pointer w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 backdrop-blur-sm flex items-center justify-center shadow hover:bg-white dark:hover:bg-slate-900 transition"
+          >
+            <Icon name="FaShareNodes" className="text-xs" />
+          </button>
+          {isAdmin && (
+            <>
+              <Link
+                to={`/blog/edit/${post._id}`}
+                onClick={(e) => e.stopPropagation()}
+                title="Edit post"
+                aria-label="Edit post"
+                className="cursor-pointer w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/90 text-blue-600 dark:text-blue-400 backdrop-blur-sm flex items-center justify-center shadow hover:bg-white dark:hover:bg-slate-900 transition"
+              >
+                <Icon name="FaPenToSquare" className="text-xs" />
+              </Link>
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={isDeleting}
+                title="Delete post"
+                aria-label="Delete post"
+                className="cursor-pointer w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/90 text-red-600 dark:text-red-400 backdrop-blur-sm flex items-center justify-center shadow hover:bg-white dark:hover:bg-slate-900 transition"
+              >
+                <Icon name="FaTrash" className="text-xs" />
+              </button>
+            </>
+          )}
+        </div>
 
         <TiltCard maxTilt={8} className="h-full">
           <GradientBorderCard rounded="rounded-xl" className="shadow-sm hover:shadow-glossy-lg transition-shadow duration-300 h-full">
@@ -82,12 +102,12 @@ const BlogCard = ({ post, index, isAdmin }) => {
               <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/10 to-transparent z-10" />
 
               {/* Image */}
-              <div className="relative overflow-hidden h-48 shrink-0 bg-gray-100 dark:bg-slate-700">
+              <div className="relative overflow-hidden aspect-video shrink-0 bg-gray-100 dark:bg-slate-700">
                 {post.image ? (
                   <img
                     src={post.image}
                     alt={post.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-cover"
                     loading="lazy"
                   />
                 ) : (
@@ -151,6 +171,7 @@ const BlogCard = ({ post, index, isAdmin }) => {
 const BlogListContainer = () => {
   const { data: blogs, isLoading, isError } = useGetBlogsQuery()
   const isAdmin = useSelector((s) => s.auth.user?.role === 'admin')
+  const [sharePost, setSharePost] = useState(null)
 
   return (
     <section className="py-12 md:py-16 px-4 md:px-6 max-w-7xl mx-auto min-h-screen">
@@ -219,12 +240,23 @@ const BlogListContainer = () => {
                 exit={{ opacity: 0, scale: 0.9 }}
                 transition={{ duration: 0.35, type: 'spring', stiffness: 220, damping: 20 }}
               >
-                <BlogCard post={post} index={i} isAdmin={isAdmin} />
+                <BlogCard post={post} index={i} isAdmin={isAdmin} onShare={() => setSharePost(post)} />
               </motion.div>
             ))}
           </AnimatePresence>
         </div>
       )}
+
+      <ShareModal
+        open={Boolean(sharePost)}
+        url={sharePost && typeof window !== 'undefined' ? `${window.location.origin}/blog/${sharePost._id}` : ''}
+        title={sharePost?.title || ''}
+        subtitle={sharePost?.author || ''}
+        text={sharePost ? `Read this on Quick Consulting Services: ${sharePost.title}` : ''}
+        emailSubject={sharePost ? `Blog: ${sharePost.title}` : ''}
+        heading="Share this post"
+        onClose={() => setSharePost(null)}
+      />
     </section>
   )
 }

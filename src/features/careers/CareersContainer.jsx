@@ -13,9 +13,9 @@ import ShareJobModal from './ShareJobModal.jsx'
 
 // ── Skeleton Card ──────────────────────────────────────────────────────────
 const SkeletonCard = () => (
-  <div className="h-[568px] rounded-2xl overflow-hidden bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700/60 animate-pulse flex flex-col">
-    <div className="h-48 w-full bg-gray-200 dark:bg-slate-700 shrink-0" />
-    <div className="p-5 flex-1 flex flex-col">
+  <div className="rounded-2xl overflow-hidden bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700/60 animate-pulse flex flex-col">
+    <div className="aspect-[2/1] w-full bg-gray-200 dark:bg-slate-700 shrink-0" />
+    <div className="h-[376px] p-5 flex flex-col shrink-0">
       <div className="h-14 space-y-2 mb-2">
         <div className="h-5 bg-gray-200 dark:bg-slate-700 rounded w-3/4" />
         <div className="h-4 bg-gray-200 dark:bg-slate-700 rounded w-1/2" />
@@ -119,9 +119,9 @@ const JobCard = ({ job, index, isAdmin, onShare }) => {
             className="shadow-sm hover:shadow-glossy-lg transition-shadow duration-300 h-full"
             innerClassName="h-full"
           >
-            <div className="group relative bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700/60 rounded-2xl h-[568px] overflow-hidden flex flex-col">
+            <div className="group relative bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700/60 rounded-2xl overflow-hidden flex flex-col">
               {/* Image area */}
-              <div className="relative h-48 w-full shrink-0 overflow-hidden">
+              <div className="relative aspect-[2/1] w-full shrink-0 overflow-hidden">
                 {job.coverImage ? (
                   <img
                     src={job.coverImage}
@@ -195,7 +195,7 @@ const JobCard = ({ job, index, isAdmin, onShare }) => {
               </div>
 
               {/* Body */}
-              <div className="flex-1 flex flex-col p-5 min-h-0 bg-white dark:bg-slate-800">
+              <div className="h-[376px] flex flex-col p-5 min-h-0 bg-white dark:bg-slate-800 shrink-0">
                 {/* Title */}
                 <h3 className="h-14 font-bold text-lg md:text-xl text-slate-900 dark:text-white line-clamp-2">
                   {job.title}

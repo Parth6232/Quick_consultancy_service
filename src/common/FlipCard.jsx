@@ -6,13 +6,13 @@ import { motion } from 'framer-motion'
  * hover (desktop) or tap (touch devices), inspired by docdril.com's
  * "tap to reveal" cards.
  */
-const FlipCard = ({ front, back, className = '', height = 220 }) => {
+const FlipCard = ({ front, back, className = '', height = 220, aspectRatio }) => {
   const [flipped, setFlipped] = useState(false)
 
   return (
     <div
       className={`group [perspective:1200px] cursor-pointer ${className}`}
-      style={{ height }}
+      style={aspectRatio ? { aspectRatio } : { height }}
       onClick={() => setFlipped((f) => !f)}
       onMouseEnter={() => setFlipped(true)}
       onMouseLeave={() => setFlipped(false)}

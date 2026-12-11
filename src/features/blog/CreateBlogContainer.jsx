@@ -5,6 +5,7 @@ import { useCreateBlogMutation, useUpdateBlogMutation, useGetBlogByIdQuery } fro
 import Reveal from '../../common/Reveal.jsx'
 import Button from '../../common/Button.jsx'
 import Icon from '../../utils/iconMap.jsx'
+import ImageCropperModal from '../../common/ImageCropperModal.jsx'
 
 const FIELDS = [
   { id: 'title', label: 'Post Title', type: 'text', placeholder: 'e.g. Top 5 Tax-Saving Strategies for 2025', required: true },
@@ -26,10 +27,15 @@ const CreateBlogContainer = () => {
   const [success, setSuccess] = useState(false)
 
   // Image states
-  const [imageFile, setImageFile] = useState(null)
-  const [imagePreview, setImagePreview] = useState('')
+  const [imageFile, setImageFile] = useState(null)      // new File to upload
+  const [imagePreview, setImagePreview] = useState('')  // blob: or http URL for display
   const [removeImage, setRemoveImage] = useState(false)
-  
+
+  // Cropper states
+  const [cropperOpen, setCropperOpen] = useState(false)
+  const [cropperFile, setCropperFile] = useState(null)  // file for new picks
+  const [cropperSrc, setCropperSrc] = useState('')      // src for re-editing existing
+
   const fileInputRef = useRef(null)
 
   // Edit mode mein existing post load hote hi form prefill karo
@@ -58,20 +64,7 @@ const CreateBlogContainer = () => {
 
   const handleChange = (e) => setForm((f) => ({ ...f, [e.target.id]: e.target.value }))
 
-  const handleFileChange = (e) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-    processFile(file)
-  }
-
-  const handleDrop = (e) => {
-    e.preventDefault()
-    const file = e.dataTransfer.files?.[0]
-    if (!file) return
-    processFile(file)
-  }
-  
-  const processFile = (file) => {
+  const validateAndOpenCropper = (file) => {
     setError('')
     if (!file.type.startsWith('image/')) {
       setError('Please select a valid image file.')
@@ -81,12 +74,71 @@ const CreateBlogContainer = () => {
       setError('Image must be less than 10MB.')
       return
     }
+    // Open the cropper with the new file
+    setCropperFile(file)
+    setCropperSrc('')
+    setCropperOpen(true)
+  }
+
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    validateAndOpenCropper(file)
+    e.target.value = ''
+  }
+
+  const handleDrop = (e) => {
+    e.preventDefault()
+    const file = e.dataTransfer.files?.[0]
+    if (!file) return
+    validateAndOpenCropper(file)
+  }
+
+  const handleCropConfirm = (croppedFile) => {
+    // Revoke old preview if it was a blob
     if (imageFile && imagePreview && !imagePreview.startsWith('http')) {
       URL.revokeObjectURL(imagePreview)
     }
-    setImageFile(file)
-    setImagePreview(URL.createObjectURL(file))
+    setImageFile(croppedFile)
+    setImagePreview(URL.createObjectURL(croppedFile))
     setRemoveImage(false)
+    setCropperOpen(false)
+    setCropperFile(null)
+    setCropperSrc('')
+  }
+
+  const handleCropSkip = () => {
+    // Use original file without cropping
+    if (cropperFile) {
+      if (imageFile && imagePreview && !imagePreview.startsWith('http')) {
+        URL.revokeObjectURL(imagePreview)
+      }
+      setImageFile(cropperFile)
+      setImagePreview(URL.createObjectURL(cropperFile))
+      setRemoveImage(false)
+    }
+    setCropperOpen(false)
+    setCropperFile(null)
+    setCropperSrc('')
+  }
+
+  const handleCropCancel = () => {
+    // Discard the pick, keep whatever was before
+    setCropperOpen(false)
+    setCropperFile(null)
+    setCropperSrc('')
+  }
+
+  const handleAdjust = () => {
+    // Re-open cropper: use the current file if we have one, otherwise use existingPost.image src
+    if (imageFile) {
+      setCropperFile(imageFile)
+      setCropperSrc('')
+    } else if (existingPost?.image) {
+      setCropperFile(null)
+      setCropperSrc(existingPost.image)
+    }
+    setCropperOpen(true)
   }
 
   const handleRemoveImage = () => {
@@ -111,7 +163,7 @@ const CreateBlogContainer = () => {
     formData.append('title', form.title)
     if (form.author) formData.append('author', form.author)
     formData.append('content', form.content)
-    
+
     if (imageFile) {
       formData.append('image', imageFile)
     } else if (removeImage) {
@@ -199,11 +251,22 @@ const CreateBlogContainer = () => {
                 <Icon name="FaCloudArrowUp" className="text-3xl text-gray-400 dark:text-gray-500 mx-auto mb-2" />
                 <p className="text-sm font-medium text-slate-700 dark:text-gray-300">Click or drag image to upload</p>
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">JPEG, PNG, WEBP</p>
+                <p className="text-xs text-blue-500 dark:text-blue-400 mt-1.5 font-medium">
+                  You can zoom and crop after choosing — frame is 16:9 (1280 × 720 px)
+                </p>
               </div>
             ) : (
               <div className="relative rounded-2xl overflow-hidden border border-gray-200 dark:border-slate-600 group w-full max-w-sm mx-auto">
-                <img src={imagePreview} alt="Preview" className="w-full h-48 object-cover" />
-                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-3 backdrop-blur-sm">
+                <img src={imagePreview} alt="Preview" className="w-full aspect-video object-cover" />
+                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2 backdrop-blur-sm">
+                  <button
+                    type="button"
+                    onClick={handleAdjust}
+                    className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-semibold hover:bg-blue-700 transition flex items-center gap-1"
+                  >
+                    <Icon name="FaCropSimple" className="text-xs" />
+                    Adjust
+                  </button>
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
@@ -277,6 +340,21 @@ const CreateBlogContainer = () => {
           </Button>
         </form>
       </Reveal>
+
+      {/* Image Cropper Modal */}
+      {cropperOpen && (
+        <ImageCropperModal
+          file={cropperFile || undefined}
+          src={cropperSrc || undefined}
+          aspect={16 / 9}
+          outputWidth={1280}
+          allowSkip={Boolean(cropperFile)}
+          title="Adjust image"
+          onConfirm={handleCropConfirm}
+          onCancel={handleCropCancel}
+          onSkip={cropperFile ? handleCropSkip : undefined}
+        />
+      )}
     </section>
   )
 }

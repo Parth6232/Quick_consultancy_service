@@ -6,6 +6,7 @@ import { useGetBlogByIdQuery, useLikeBlogMutation, useAddCommentMutation, useDel
 import Reveal from '../../common/Reveal.jsx'
 import Icon from '../../utils/iconMap.jsx'
 import Button from '../../common/Button.jsx'
+import ShareModal from '../../common/ShareModal.jsx'
 
 // ── Like Particle Burst ────────────────────────────────────────────────────
 const HeartParticle = ({ i }) => {
@@ -52,6 +53,7 @@ const BlogDetailContainer = () => {
   const isAdmin = useSelector((s) => s.auth.user?.role === 'admin')
 
   const [burst, setBurst] = useState(false)
+  const [shareOpen, setShareOpen] = useState(false)
   const [commentText, setCommentText] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
@@ -120,24 +122,35 @@ const BlogDetailContainer = () => {
           Back to Blog
         </Link>
 
-        {/* Sirf admin ko Edit/Delete dikhega, baaki kisi ko nahi */}
-        {isAdmin && (
-          <div className="flex items-center gap-2">
-            <Link
-              to={`/blog/edit/${post._id}`}
-              className="cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-500/20 px-3 py-2 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-500/20 transition"
-            >
-              <Icon name="FaPenToSquare" /> Edit
-            </Link>
-            <button
-              onClick={handleDelete}
-              disabled={isDeleting}
-              className="cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-500/10 border border-red-100 dark:border-red-500/20 px-3 py-2 rounded-lg hover:bg-red-100 dark:hover:bg-red-500/20 transition"
-            >
-              <Icon name="FaTrash" /> {isDeleting ? 'Deleting…' : 'Delete'}
-            </button>
-          </div>
-        )}
+        {/* Right-hand group: Share for everyone, Edit/Delete for admin */}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShareOpen(true)}
+            aria-label="Share post"
+            className="cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 px-3 py-2 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700 transition"
+          >
+            <Icon name="FaShareNodes" /> Share
+          </button>
+          {isAdmin && (
+            <>
+              <Link
+                to={`/blog/edit/${post._id}`}
+                className="cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-500/20 px-3 py-2 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-500/20 transition"
+              >
+                <Icon name="FaPenToSquare" /> Edit
+              </Link>
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={isDeleting}
+                className="cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-500/10 border border-red-100 dark:border-red-500/20 px-3 py-2 rounded-lg hover:bg-red-100 dark:hover:bg-red-500/20 transition"
+              >
+                <Icon name="FaTrash" /> {isDeleting ? 'Deleting…' : 'Delete'}
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       {/* Cover Image */}
@@ -146,7 +159,7 @@ const BlogDetailContainer = () => {
           <img
             src={post.image}
             alt={post.title}
-            className="w-full h-64 md:h-80 object-cover rounded-2xl mb-8 shadow-glossy-lg"
+            className="w-full h-auto max-h-[560px] object-contain bg-gray-100 dark:bg-slate-800 rounded-2xl mb-8 shadow-glossy-lg"
           />
         ) : (
           <div className="w-full h-48 flex items-center justify-center rounded-2xl bg-gradient-to-br from-blue-50 to-emerald-50 dark:from-blue-950 dark:to-emerald-950 mb-8">
@@ -329,6 +342,17 @@ const BlogDetailContainer = () => {
           </div>
         )}
       </Reveal>
+
+      <ShareModal
+        open={shareOpen}
+        url={post && typeof window !== 'undefined' ? `${window.location.origin}/blog/${post._id}` : ''}
+        title={post?.title || ''}
+        subtitle={post?.author || ''}
+        text={post ? `Read this on Quick Consulting Services: ${post.title}` : ''}
+        emailSubject={post ? `Blog: ${post.title}` : ''}
+        heading="Share this post"
+        onClose={() => setShareOpen(false)}
+      />
     </article>
   )
 }

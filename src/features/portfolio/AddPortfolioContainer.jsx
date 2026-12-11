@@ -1,10 +1,11 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useCreatePortfolioMutation, useUpdatePortfolioMutation, useGetPortfolioByIdQuery } from '../../store/redux/apiSlice'
 import Reveal from '../../common/Reveal.jsx'
 import Button from '../../common/Button.jsx'
 import Icon from '../../utils/iconMap.jsx'
+import ImageCropperModal from '../../common/ImageCropperModal.jsx'
 
 const FIELDS = [
   { id: 'title', label: 'Project Title', type: 'text', placeholder: 'e.g. E-Commerce Platform', required: true },
@@ -12,6 +13,8 @@ const FIELDS = [
   { id: 'category', label: 'Category', type: 'text', placeholder: 'e.g. Web Development', required: false },
   { id: 'link', label: 'Project URL', type: 'url', placeholder: 'https://…', required: false },
 ]
+
+// Each imageItem is: { kind: 'existing', url } | { kind: 'new', file, preview }
 
 const AddPortfolioContainer = () => {
   const navigate = useNavigate()
@@ -26,16 +29,29 @@ const AddPortfolioContainer = () => {
   const [form, setForm] = useState({ title: '', client: '', category: '', link: '', description: '' })
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(false)
-  
-  // Media states
-  const [existingImages, setExistingImages] = useState([])
+
+  // Unified image list
+  const [imageItems, setImageItems] = useState([])
+
+  // Videos (unchanged separate lists)
   const [existingVideos, setExistingVideos] = useState([])
-  const [newImages, setNewImages] = useState([])
   const [newVideos, setNewVideos] = useState([])
-  
+
   const imageInputRef = useRef(null)
   const videoInputRef = useRef(null)
 
+  // Cropper states
+  const [cropperOpen, setCropperOpen] = useState(false)
+  const [cropperFile, setCropperFile] = useState(null)
+  const [cropperSrc, setCropperSrc] = useState('')
+  const [cropperEditIndex, setCropperEditIndex] = useState(null) // null = new queue
+  const [cropperTitle, setCropperTitle] = useState('Adjust image')
+
+  // Queue for adding multiple images
+  const pendingFilesRef = useRef([])
+  const pendingIndexRef = useRef(0)
+
+  // ── Init from existingItem ───────────────────────────────────────────────
   useEffect(() => {
     if (isEditMode && existingItem) {
       setForm({
@@ -45,37 +61,59 @@ const AddPortfolioContainer = () => {
         link: existingItem.link || '',
         description: existingItem.description || '',
       })
-      
+
       const images = []
       if (existingItem.images && existingItem.images.length > 0) {
-        images.push(...existingItem.images)
+        existingItem.images.forEach(url => images.push({ kind: 'existing', url }))
       } else if (existingItem.image) {
-        images.push(existingItem.image)
+        images.push({ kind: 'existing', url: existingItem.image })
       }
-      setExistingImages(images)
+      setImageItems(images)
       setExistingVideos(existingItem.videos || [])
     }
   }, [isEditMode, existingItem])
 
+  // ── Cleanup object URLs ─────────────────────────────────────────────────
   useEffect(() => {
     return () => {
-      newImages.forEach(img => URL.revokeObjectURL(img.preview))
+      imageItems.forEach(item => {
+        if (item.kind === 'new' && item.preview) URL.revokeObjectURL(item.preview)
+      })
       newVideos.forEach(vid => URL.revokeObjectURL(vid.preview))
     }
-  }, [newImages, newVideos])
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleChange = (e) => setForm((f) => ({ ...f, [e.target.id]: e.target.value }))
+
+  // ── Image file handling ─────────────────────────────────────────────────
+
+  const openCropperForFile = useCallback((file, queueIndex, totalInQueue) => {
+    const titleText = totalInQueue > 1
+      ? `Adjust image — ${queueIndex + 1} of ${totalInQueue}`
+      : 'Adjust image'
+    setCropperTitle(titleText)
+    setCropperFile(file)
+    setCropperSrc('')
+    setCropperEditIndex(null)
+    setCropperOpen(true)
+  }, [])
+
+  const processNextInQueue = useCallback(() => {
+    const files = pendingFilesRef.current
+    const idx = pendingIndexRef.current
+    if (idx >= files.length) {
+      // Done
+      pendingFilesRef.current = []
+      pendingIndexRef.current = 0
+      return
+    }
+    openCropperForFile(files[idx], idx, files.length)
+  }, [openCropperForFile])
 
   const handleImageChange = (e) => {
     const files = Array.from(e.target.files)
     processImageFiles(files)
     if (imageInputRef.current) imageInputRef.current.value = ''
-  }
-
-  const handleVideoChange = (e) => {
-    const files = Array.from(e.target.files)
-    processVideoFiles(files)
-    if (videoInputRef.current) videoInputRef.current.value = ''
   }
 
   const handleImageDrop = (e) => {
@@ -84,35 +122,153 @@ const AddPortfolioContainer = () => {
     processImageFiles(files)
   }
 
-  const handleVideoDrop = (e) => {
-    e.preventDefault()
-    const files = Array.from(e.dataTransfer.files)
-    processVideoFiles(files)
-  }
-
   const processImageFiles = (files) => {
     setError('')
     const validFiles = files.filter(file => file.type.startsWith('image/'))
     if (validFiles.length !== files.length) {
       setError('Only image files are allowed in this section.')
     }
-    
+
     const sizeValidFiles = validFiles.filter(file => file.size <= 10 * 1024 * 1024)
     if (sizeValidFiles.length !== validFiles.length) {
-      setError(prev => prev + (prev ? ' ' : '') + 'Images must be <= 10MB.')
+      setError(prev => prev + (prev ? ' ' : '') + 'Images must be ≤ 10MB.')
     }
 
-    const totalImages = existingImages.length + newImages.length + sizeValidFiles.length
-    if (totalImages > 10) {
+    const currentCount = imageItems.length
+    const available = 10 - currentCount
+    if (available <= 0) {
       setError('Maximum 10 images total allowed.')
       return
     }
 
-    const newPreviewFiles = sizeValidFiles.map(file => ({
-      file,
-      preview: URL.createObjectURL(file)
-    }))
-    setNewImages(prev => [...prev, ...newPreviewFiles])
+    const filesToProcess = sizeValidFiles.slice(0, available)
+    if (filesToProcess.length === 0) return
+
+    // Set up queue
+    pendingFilesRef.current = filesToProcess
+    pendingIndexRef.current = 0
+    processNextInQueue()
+  }
+
+  const handleCropConfirm = (croppedFile) => {
+    const preview = URL.createObjectURL(croppedFile)
+
+    if (cropperEditIndex !== null) {
+      // Re-editing an existing item at a specific index
+      setImageItems(prev => {
+        const clone = [...prev]
+        // Revoke old preview if it was a new file
+        if (clone[cropperEditIndex]?.kind === 'new' && clone[cropperEditIndex].preview) {
+          URL.revokeObjectURL(clone[cropperEditIndex].preview)
+        }
+        clone[cropperEditIndex] = { kind: 'new', file: croppedFile, preview }
+        return clone
+      })
+      setCropperOpen(false)
+      setCropperEditIndex(null)
+    } else {
+      // Queue mode: push new item
+      setImageItems(prev => [...prev, { kind: 'new', file: croppedFile, preview }])
+
+      pendingIndexRef.current += 1
+      if (pendingIndexRef.current < pendingFilesRef.current.length) {
+        // Open next in queue
+        const nextFile = pendingFilesRef.current[pendingIndexRef.current]
+        openCropperForFile(nextFile, pendingIndexRef.current, pendingFilesRef.current.length)
+      } else {
+        pendingFilesRef.current = []
+        pendingIndexRef.current = 0
+        setCropperOpen(false)
+      }
+    }
+    setCropperFile(null)
+    setCropperSrc('')
+  }
+
+  const handleCropSkip = () => {
+    // Use original file
+    if (cropperFile) {
+      const preview = URL.createObjectURL(cropperFile)
+      setImageItems(prev => [...prev, { kind: 'new', file: cropperFile, preview }])
+    }
+
+    pendingIndexRef.current += 1
+    if (pendingIndexRef.current < pendingFilesRef.current.length) {
+      const nextFile = pendingFilesRef.current[pendingIndexRef.current]
+      openCropperForFile(nextFile, pendingIndexRef.current, pendingFilesRef.current.length)
+    } else {
+      pendingFilesRef.current = []
+      pendingIndexRef.current = 0
+      setCropperOpen(false)
+    }
+    setCropperFile(null)
+    setCropperSrc('')
+  }
+
+  const handleCropCancel = () => {
+    // Skip this image and continue with remaining queue
+    pendingIndexRef.current += 1
+    if (cropperEditIndex === null && pendingIndexRef.current < pendingFilesRef.current.length) {
+      const nextFile = pendingFilesRef.current[pendingIndexRef.current]
+      openCropperForFile(nextFile, pendingIndexRef.current, pendingFilesRef.current.length)
+    } else {
+      pendingFilesRef.current = []
+      pendingIndexRef.current = 0
+      setCropperOpen(false)
+      setCropperEditIndex(null)
+    }
+    setCropperFile(null)
+    setCropperSrc('')
+  }
+
+  const handleCropItem = (index) => {
+    const item = imageItems[index]
+    if (!item) return
+
+    setCropperEditIndex(index)
+    if (item.kind === 'new') {
+      setCropperFile(item.file)
+      setCropperSrc('')
+    } else {
+      setCropperFile(null)
+      setCropperSrc(item.url)
+    }
+    setCropperTitle('Adjust image')
+    setCropperOpen(true)
+  }
+
+  const handleRemoveImage = (index) => {
+    setImageItems(prev => {
+      const clone = [...prev]
+      if (clone[index]?.kind === 'new' && clone[index].preview) {
+        URL.revokeObjectURL(clone[index].preview)
+      }
+      clone.splice(index, 1)
+      return clone
+    })
+  }
+
+  const handleSetCover = (index) => {
+    if (index === 0) return
+    setImageItems(prev => {
+      const clone = [...prev]
+      const [item] = clone.splice(index, 1)
+      clone.unshift(item)
+      return clone
+    })
+  }
+
+  // ── Video handling (unchanged) ──────────────────────────────────────────
+  const handleVideoChange = (e) => {
+    const files = Array.from(e.target.files)
+    processVideoFiles(files)
+    if (videoInputRef.current) videoInputRef.current.value = ''
+  }
+
+  const handleVideoDrop = (e) => {
+    e.preventDefault()
+    const files = Array.from(e.dataTransfer.files)
+    processVideoFiles(files)
   }
 
   const processVideoFiles = (files) => {
@@ -121,10 +277,10 @@ const AddPortfolioContainer = () => {
     if (validFiles.length !== files.length) {
       setError('Only video files are allowed in this section.')
     }
-    
+
     const sizeValidFiles = validFiles.filter(file => file.size <= 50 * 1024 * 1024)
     if (sizeValidFiles.length !== validFiles.length) {
-      setError(prev => prev + (prev ? ' ' : '') + 'Videos must be <= 50MB.')
+      setError(prev => prev + (prev ? ' ' : '') + 'Videos must be ≤ 50MB.')
     }
 
     const totalVideos = existingVideos.length + newVideos.length + sizeValidFiles.length
@@ -142,29 +298,6 @@ const AddPortfolioContainer = () => {
     setNewVideos(prev => [...prev, ...newPreviewFiles])
   }
 
-  const removeExistingImage = (index) => {
-    setExistingImages(prev => prev.filter((_, i) => i !== index))
-  }
-
-  const removeNewImage = (index) => {
-    setNewImages(prev => {
-      const clone = [...prev]
-      URL.revokeObjectURL(clone[index].preview)
-      clone.splice(index, 1)
-      return clone
-    })
-  }
-
-  const setExistingAsCover = (index) => {
-    if (index === 0) return
-    setExistingImages(prev => {
-      const clone = [...prev]
-      const item = clone.splice(index, 1)[0]
-      clone.unshift(item)
-      return clone
-    })
-  }
-
   const removeExistingVideo = (index) => {
     setExistingVideos(prev => prev.filter((_, i) => i !== index))
   }
@@ -178,6 +311,7 @@ const AddPortfolioContainer = () => {
     })
   }
 
+  // ── Submit ──────────────────────────────────────────────────────────────
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
@@ -185,23 +319,38 @@ const AddPortfolioContainer = () => {
       setError('Project title is required.')
       return
     }
-    
+
     const formData = new FormData()
     formData.append('title', form.title)
     if (form.client) formData.append('client', form.client)
     if (form.category) formData.append('category', form.category)
     if (form.link) formData.append('link', form.link)
     if (form.description) formData.append('description', form.description)
-    
+
     if (isEditMode) {
-      formData.append('existingImages', JSON.stringify(existingImages))
+      // Build ordered token array
+      const tokens = []
+      let newFileIndex = 0
+      imageItems.forEach(item => {
+        if (item.kind === 'existing') {
+          tokens.push(item.url)
+        } else {
+          tokens.push(`new:${newFileIndex}`)
+          formData.append('images', item.file)
+          newFileIndex++
+        }
+      })
+      formData.append('imageOrder', JSON.stringify(tokens))
       formData.append('existingVideos', JSON.stringify(existingVideos))
+    } else {
+      // CREATE mode: just append files in order
+      imageItems.forEach(item => {
+        if (item.kind === 'new') {
+          formData.append('images', item.file)
+        }
+      })
     }
-    
-    newImages.forEach(img => {
-      formData.append('images', img.file)
-    })
-    
+
     newVideos.forEach(vid => {
       formData.append('videos', vid.file)
     })
@@ -222,6 +371,8 @@ const AddPortfolioContainer = () => {
   if (isEditMode && isLoadingItem) {
     return <div className="min-h-screen flex items-center justify-center text-gray-500 dark:text-gray-400 text-sm">Loading project…</div>
   }
+
+  const totalImages = imageItems.length
 
   return (
     <section className="min-h-screen py-12 md:py-16 px-4 md:px-6 max-w-2xl mx-auto">
@@ -269,61 +420,91 @@ const AddPortfolioContainer = () => {
             </div>
           ))}
 
-          {/* Project Images Uploader */}
+          {/* Project Images — unified list */}
           <div>
             <div className="flex justify-between items-center mb-1.5">
               <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300">
                 Project Images (Max 10)
               </label>
               <span className="text-xs text-gray-500">
-                {existingImages.length + newImages.length} / 10
+                {totalImages} / 10
               </span>
             </div>
-            
+
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-              {existingImages.map((img, i) => (
-                <div key={`ext-img-${i}`} className="relative rounded-xl overflow-hidden border border-gray-200 dark:border-slate-600 group aspect-square bg-slate-100 dark:bg-slate-700">
-                  <img src={img} alt="" className="w-full h-full object-cover" />
+              {imageItems.map((item, i) => (
+                <div
+                  key={item.kind === 'existing' ? `ext-${i}-${item.url}` : `new-${i}`}
+                  className={`relative rounded-xl overflow-hidden group aspect-[4/3] bg-slate-100 dark:bg-slate-700 ${
+                    item.kind === 'new'
+                      ? 'border border-emerald-500/50'
+                      : 'border border-gray-200 dark:border-slate-600'
+                  }`}
+                >
+                  <img
+                    src={item.kind === 'existing' ? item.url : item.preview}
+                    alt=""
+                    className="w-full h-full object-cover"
+                  />
                   {i === 0 && (
-                    <span className="absolute top-1 left-1 bg-emerald-500 text-white text-[10px] px-1.5 py-0.5 rounded font-bold">Cover</span>
+                    <span className="absolute top-1 left-1 bg-emerald-500 text-white text-[10px] px-1.5 py-0.5 rounded font-bold">
+                      Cover
+                    </span>
                   )}
-                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition flex flex-col items-center justify-center gap-2 backdrop-blur-sm">
+                  {/* Hover overlay */}
+                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition flex flex-col items-center justify-center gap-1.5 backdrop-blur-sm">
+                    <button
+                      type="button"
+                      onClick={() => handleCropItem(i)}
+                      className="text-[10px] bg-blue-600 text-white px-2 py-1 rounded font-semibold transition hover:bg-blue-700 flex items-center gap-1"
+                    >
+                      <Icon name="FaCropSimple" className="text-[9px]" />
+                      Crop
+                    </button>
                     {i !== 0 && (
-                      <button type="button" onClick={() => setExistingAsCover(i)} className="text-[10px] bg-white text-slate-900 px-2 py-1 rounded font-semibold transition hover:bg-gray-200">Set Cover</button>
+                      <button
+                        type="button"
+                        onClick={() => handleSetCover(i)}
+                        className="text-[10px] bg-white text-slate-900 px-2 py-1 rounded font-semibold transition hover:bg-gray-200"
+                      >
+                        Set Cover
+                      </button>
                     )}
-                    <button type="button" onClick={() => removeExistingImage(i)} className="w-7 h-7 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center transition"><Icon name="FaXmark" /></button>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveImage(i)}
+                      className="w-7 h-7 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center transition"
+                    >
+                      <Icon name="FaXmark" />
+                    </button>
                   </div>
                 </div>
               ))}
-              
-              {newImages.map((img, i) => (
-                <div key={`new-img-${i}`} className="relative rounded-xl overflow-hidden border border-emerald-500/50 group aspect-square bg-slate-100 dark:bg-slate-700">
-                  <img src={img.preview} alt="" className="w-full h-full object-cover" />
-                  {existingImages.length === 0 && i === 0 && (
-                    <span className="absolute top-1 left-1 bg-emerald-500 text-white text-[10px] px-1.5 py-0.5 rounded font-bold">Cover</span>
-                  )}
-                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center backdrop-blur-sm">
-                    <button type="button" onClick={() => removeNewImage(i)} className="w-7 h-7 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center transition"><Icon name="FaXmark" /></button>
-                  </div>
-                </div>
-              ))}
-              
-              {existingImages.length + newImages.length < 10 && (
+
+              {totalImages < 10 && (
                 <div
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={handleImageDrop}
                   onClick={() => imageInputRef.current?.click()}
-                  className="rounded-xl border-2 border-dashed border-gray-300 dark:border-slate-600 flex flex-col items-center justify-center text-gray-400 hover:border-emerald-500 hover:text-emerald-500 transition cursor-pointer aspect-square p-2 text-center bg-gray-50 dark:bg-slate-700/50"
+                  className="rounded-xl border-2 border-dashed border-gray-300 dark:border-slate-600 flex flex-col items-center justify-center text-gray-400 hover:border-emerald-500 hover:text-emerald-500 transition cursor-pointer aspect-[4/3] p-2 text-center bg-gray-50 dark:bg-slate-700/50"
                 >
                   <Icon name="FaPlus" className="text-xl mb-1" />
                   <span className="text-[10px]">Add Image</span>
+                  <span className="text-[9px] text-gray-400 mt-0.5">4:3 crop</span>
                 </div>
               )}
             </div>
-            <input type="file" accept="image/*" multiple className="hidden" ref={imageInputRef} onChange={handleImageChange} />
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              className="hidden"
+              ref={imageInputRef}
+              onChange={handleImageChange}
+            />
           </div>
-          
-          {/* Project Videos Uploader */}
+
+          {/* Project Videos (unchanged) */}
           <div>
             <div className="flex justify-between items-center mb-1.5">
               <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300">
@@ -333,7 +514,7 @@ const AddPortfolioContainer = () => {
                 {existingVideos.length + newVideos.length} / 2
               </span>
             </div>
-            
+
             <div className="space-y-3 mb-4">
               {existingVideos.map((vid, i) => (
                 <div key={`ext-vid-${i}`} className="flex items-center gap-3 bg-gray-50 dark:bg-slate-700/50 p-2 rounded-xl border border-gray-200 dark:border-slate-600">
@@ -346,7 +527,7 @@ const AddPortfolioContainer = () => {
                   <button type="button" onClick={() => removeExistingVideo(i)} className="w-8 h-8 flex items-center justify-center text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-full transition"><Icon name="FaTrash" /></button>
                 </div>
               ))}
-              
+
               {newVideos.map((vid, i) => (
                 <div key={`new-vid-${i}`} className="flex items-center gap-3 bg-emerald-50/50 dark:bg-emerald-500/10 p-2 rounded-xl border border-emerald-200 dark:border-emerald-500/30">
                   <div className="w-16 h-12 bg-black rounded-lg overflow-hidden shrink-0">
@@ -359,7 +540,7 @@ const AddPortfolioContainer = () => {
                   <button type="button" onClick={() => removeNewVideo(i)} className="w-8 h-8 flex items-center justify-center text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-full transition"><Icon name="FaTrash" /></button>
                 </div>
               ))}
-              
+
               {existingVideos.length + newVideos.length < 2 && (
                 <div
                   onDragOver={(e) => e.preventDefault()}
@@ -410,7 +591,7 @@ const AddPortfolioContainer = () => {
               </motion.p>
             )}
             {isSaving && (
-                <motion.p
+              <motion.p
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="text-xs text-blue-500 font-medium flex items-center gap-1.5"
@@ -431,6 +612,21 @@ const AddPortfolioContainer = () => {
           </Button>
         </form>
       </Reveal>
+
+      {/* Image Cropper Modal */}
+      {cropperOpen && (
+        <ImageCropperModal
+          file={cropperFile || undefined}
+          src={cropperSrc || undefined}
+          aspect={4 / 3}
+          outputWidth={1200}
+          allowSkip={Boolean(cropperFile)}
+          title={cropperTitle}
+          onConfirm={handleCropConfirm}
+          onCancel={handleCropCancel}
+          onSkip={cropperFile ? handleCropSkip : undefined}
+        />
+      )}
     </section>
   )
 }

@@ -72,6 +72,11 @@ import {
   FaLinkedinIn,
   FaFacebookF,
   FaXTwitter,
+  FaCropSimple,
+  FaMagnifyingGlassPlus,
+  FaMagnifyingGlassMinus,
+  FaMaximize,
+  FaRotateLeft,
 } from 'react-icons/fa6'
 
 export const ICONS = {
@@ -151,6 +156,11 @@ export const ICONS = {
   FaLinkedinIn,
   FaFacebookF,
   FaXTwitter,
+  FaCropSimple,
+  FaMagnifyingGlassPlus,
+  FaMagnifyingGlassMinus,
+  FaMaximize,
+  FaRotateLeft,
 }
 
 const Icon = ({ name, className = '' }) => {
