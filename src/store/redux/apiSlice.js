@@ -315,6 +315,13 @@ export const apiSlice = createApi({
         `/admin/activity/summary?days=${days}&tzOffset=${tzOffset}`,
       providesTags: [{ type: 'Activity', id: 'LIST' }],
     }),
+    getUsers: builder.query({
+      query: ({ search = '', page = 1, limit = 20 } = {}) => {
+        const params = new URLSearchParams({ page: String(page), limit: String(limit) })
+        if (search) params.append('search', search)
+        return `/admin/users?${params.toString()}`
+      },
+    }),
   }),
 })
 
@@ -357,4 +364,5 @@ export const {
   useDeleteStaffMutation,
   useGetActivityQuery,
   useGetActivitySummaryQuery,
+  useGetUsersQuery,
 } = apiSlice

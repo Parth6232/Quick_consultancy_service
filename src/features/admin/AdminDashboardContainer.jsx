@@ -3,11 +3,13 @@ import Reveal from '../../common/Reveal.jsx'
 import Icon from '../../utils/iconMap.jsx'
 import OverviewTab from './OverviewTab.jsx'
 import StaffTab from './StaffTab.jsx'
+import UsersTab from './UsersTab.jsx'
 import ActivityTab from './ActivityTab.jsx'
 
 const TABS = [
   { key: 'overview', label: 'Overview', icon: 'FaGaugeHigh' },
   { key: 'staff',    label: 'Staff & Access', icon: 'FaUserShield' },
+  { key: 'users',    label: 'Users', icon: 'FaUsers' },
   { key: 'activity', label: 'Activity Log', icon: 'FaClockRotateLeft' },
 ]
 
@@ -48,8 +50,8 @@ const AdminDashboardContainer = () => {
   }
 
   return (
-    <section className="py-10 md:py-14 px-4 md:px-6 max-w-7xl mx-auto min-h-screen">
-      <Reveal className="mb-8">
+    <section className="py-6 md:py-8 px-4 md:px-6 max-w-7xl mx-auto min-h-screen">
+      <Reveal className="mb-6">
         <div className="inline-flex items-center gap-2 bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs font-semibold px-3 py-1.5 rounded-full mb-3 border border-blue-100 dark:border-blue-500/20">
           <Icon name="FaCrown" className="text-yellow-500" />
           Super Admin
@@ -91,6 +93,7 @@ const AdminDashboardContainer = () => {
         <OverviewTab onSelectActor={handleSelectActorFromOverview} />
       )}
       {activeTab === 'staff' && <StaffTab />}
+      {activeTab === 'users' && <UsersTab />}
       {activeTab === 'activity' && (
         <ActivityTab
           actorFilter={actorFilter}
