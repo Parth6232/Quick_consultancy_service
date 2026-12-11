@@ -6,6 +6,7 @@ import Reveal from '../../common/Reveal.jsx'
 import Icon from '../../utils/iconMap.jsx'
 import { useGetReviewsQuery, useDeleteReviewMutation } from '../../store/redux/apiSlice'
 import timeAgo from '../../utils/timeAgo.js'
+import usePermissions from '../../hooks/usePermissions.js'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 const getRatingLabel = (avg) => {
@@ -63,7 +64,7 @@ const RatingBar = ({ star, count, total }) => {
 }
 
 // ─── Single Review Row ────────────────────────────────────────────────────────
-const ReviewRow = ({ review, index, isAdmin }) => {
+const ReviewRow = ({ review, index, canDelete }) => {
   const { name, role, title, quote, rating = 5, createdAt } = review
   const ago = createdAt ? timeAgo(createdAt) : ''
   const [deleteReview, { isLoading: isDeleting }] = useDeleteReviewMutation()
@@ -74,7 +75,9 @@ const ReviewRow = ({ review, index, isAdmin }) => {
     try {
       await deleteReview(review._id).unwrap()
     } catch (err) {
-      alert(err.data?.message || 'Failed to delete review')
+      if (err?.status !== 403) {
+        alert(err.data?.message || 'Failed to delete review')
+      }
     }
   }
 
@@ -82,7 +85,7 @@ const ReviewRow = ({ review, index, isAdmin }) => {
     <Reveal delay={Math.min(index * 0.04, 0.4)}>
       <div className="relative bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-xl p-5 hover:shadow-md dark:hover:shadow-slate-900/50 transition-shadow duration-300">
         {/* Admin delete button */}
-        {isAdmin && (
+        {canDelete && (
           <button
             onClick={handleDelete}
             disabled={isDeleting}
@@ -139,7 +142,8 @@ const AllReviewsContainer = () => {
   const seenIds = useRef(new Set())
 
   const token = useSelector((s) => s.auth.token)
-  const isAdmin = useSelector((s) => s.auth.user?.role === 'admin')
+  const { can } = usePermissions()
+  const canDelete = can('reviews', 'delete')
 
   const { data, isLoading, isFetching } = useGetReviewsQuery({ page, limit: 10 })
 
@@ -212,7 +216,7 @@ const AllReviewsContainer = () => {
       ) : (
         <div className="flex flex-col gap-4">
           {accumulated.map((r, i) => (
-            <ReviewRow key={r._id} review={r} index={i} isAdmin={isAdmin} />
+            <ReviewRow key={r._id} review={r} index={i} canDelete={canDelete} />
           ))}
         </div>
       )}

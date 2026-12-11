@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { useSelector } from 'react-redux'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useGetJobsQuery, useGetAllJobsAdminQuery, useDeleteJobMutation, useUpdateJobMutation } from '../../store/redux/apiSlice'
 import TiltCard from '../../common/TiltCard.jsx'
@@ -10,6 +9,7 @@ import Icon from '../../utils/iconMap.jsx'
 import timeAgo from '../../utils/timeAgo.js'
 import { unescapeNewlines } from '../../utils/formatText'
 import ShareJobModal from './ShareJobModal.jsx'
+import usePermissions from '../../hooks/usePermissions.js'
 
 // ── Skeleton Card ──────────────────────────────────────────────────────────
 const SkeletonCard = () => (
@@ -42,7 +42,7 @@ const SkeletonCard = () => (
 )
 
 // ── Job Card ──────────────────────────────────────────────────────────────
-const JobCard = ({ job, index, isAdmin, onShare }) => {
+const JobCard = ({ job, index, canEdit, canDelete, onShare }) => {
   const [deleteJob, { isLoading: isDeleting }] = useDeleteJobMutation()
   const [updateJob] = useUpdateJobMutation()
 
@@ -161,7 +161,7 @@ const JobCard = ({ job, index, isAdmin, onShare }) => {
                     <Icon name="FaShareNodes" className="text-xs" />
                   </button>
 
-                  {isAdmin && (
+                  {canEdit && (
                     <>
                       <button
                         onClick={handleToggleActive}
@@ -180,16 +180,18 @@ const JobCard = ({ job, index, isAdmin, onShare }) => {
                       >
                         <Icon name="FaPenToSquare" className="text-xs" />
                       </Link>
-                      <button
-                        onClick={handleDelete}
-                        disabled={isDeleting}
-                        title="Delete Job"
-                        aria-label="Delete Job"
-                        className="cursor-pointer w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/90 text-red-600 dark:text-red-400 backdrop-blur-sm flex items-center justify-center shadow hover:bg-white dark:hover:bg-slate-900 transition"
-                      >
-                        <Icon name="FaTrash" className="text-xs" />
-                      </button>
                     </>
+                  )}
+                  {canDelete && (
+                    <button
+                      onClick={handleDelete}
+                      disabled={isDeleting}
+                      title="Delete Job"
+                      aria-label="Delete Job"
+                      className="cursor-pointer w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/90 text-red-600 dark:text-red-400 backdrop-blur-sm flex items-center justify-center shadow hover:bg-white dark:hover:bg-slate-900 transition"
+                    >
+                      <Icon name="FaTrash" className="text-xs" />
+                    </button>
                   )}
                 </div>
               </div>
@@ -306,17 +308,26 @@ const JobCard = ({ job, index, isAdmin, onShare }) => {
 
 // ── Main Container ─────────────────────────────────────────────────────────
 const CareersContainer = () => {
-  const isAdmin = useSelector((s) => s.auth.user?.role === 'admin')
-  const { data: publicJobs, isLoading: isPublicLoading, isError: isPublicError } = useGetJobsQuery(undefined, { skip: isAdmin })
-  const { data: adminJobs, isLoading: isAdminLoading, isError: isAdminError } = useGetAllJobsAdminQuery(undefined, { skip: !isAdmin })
+  const { can, canAny } = usePermissions()
+  const canCreate = can('jobs', 'create')
+  const canEdit = can('jobs', 'edit')
+  const canDelete = can('jobs', 'delete')
+  const canSeeAllJobs = canAny([
+    ['jobs', 'create'],
+    ['jobs', 'edit'],
+    ['jobs', 'delete'],
+    ['applications', 'view'],
+  ])
+  const { data: publicJobs, isLoading: isPublicLoading, isError: isPublicError } = useGetJobsQuery(undefined, { skip: canSeeAllJobs })
+  const { data: adminJobs, isLoading: isAdminLoading, isError: isAdminError } = useGetAllJobsAdminQuery(undefined, { skip: !canSeeAllJobs })
   
   const [searchTerm, setSearchTerm] = useState('')
   const [typeFilter, setTypeFilter] = useState('All')
   const [shareJob, setShareJob] = useState(null)
 
-  const isLoading = isAdmin ? isAdminLoading : isPublicLoading
-  const isError = isAdmin ? isAdminError : isPublicError
-  const jobsData = isAdmin ? adminJobs : publicJobs
+  const isLoading = canSeeAllJobs ? isAdminLoading : isPublicLoading
+  const isError = canSeeAllJobs ? isAdminError : isPublicError
+  const jobsData = canSeeAllJobs ? adminJobs : publicJobs
 
   // Client-side filtering
   const filteredJobs = jobsData?.filter((job) => {
@@ -366,7 +377,7 @@ const CareersContainer = () => {
             <option value="Contract">Contract</option>
             <option value="Internship">Internship</option>
           </select>
-          {isAdmin && (
+          {canCreate && (
             <Link
               to="/careers/create"
               className="w-full md:w-auto inline-flex justify-center items-center gap-2 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-emerald-500 hover:from-blue-500 hover:to-emerald-400 px-6 py-2.5 rounded-xl shadow-glossy transition active:scale-95 shrink-0"
@@ -416,7 +427,7 @@ const CareersContainer = () => {
                 exit={{ opacity: 0, scale: 0.9 }}
                 transition={{ duration: 0.35, type: 'spring', stiffness: 220, damping: 20 }}
               >
-                <JobCard job={job} index={i} isAdmin={isAdmin} onShare={() => setShareJob(job)} />
+                <JobCard job={job} index={i} canEdit={canEdit} canDelete={canDelete} onShare={() => setShareJob(job)} />
               </motion.div>
             ))}
           </AnimatePresence>

@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { useSelector } from 'react-redux'
 import { useGetPortfolioByIdQuery, useDeletePortfolioMutation } from '../../store/redux/apiSlice'
 import Reveal from '../../common/Reveal.jsx'
 import Icon from '../../utils/iconMap.jsx'
+import usePermissions from '../../hooks/usePermissions.js'
 
 // ── Build unified media list ───────────────────────────────────────────────
 const buildMediaList = (item) => {
@@ -151,7 +151,9 @@ const Lightbox = ({ media, activeIndex, onClose, onPrev, onNext }) => {
 const PortfolioDetailContainer = () => {
   const { id } = useParams()
   const navigate = useNavigate()
-  const isAdmin = useSelector((s) => s.auth.user?.role === 'admin')
+  const { can } = usePermissions()
+  const canEdit = can('portfolio', 'edit')
+  const canDelete = can('portfolio', 'delete')
 
   const { data: item, isLoading, isError } = useGetPortfolioByIdQuery(id)
   const [deletePortfolio, { isLoading: isDeleting }] = useDeletePortfolioMutation()
@@ -232,8 +234,12 @@ const PortfolioDetailContainer = () => {
 
   const handleDelete = async () => {
     if (!window.confirm('Delete this project? This cannot be undone.')) return
-    await deletePortfolio(id)
-    navigate('/portfolio')
+    try {
+      await deletePortfolio(id).unwrap()
+      navigate('/portfolio')
+    } catch {
+      // handled by API slice
+    }
   }
 
   if (isLoading) return <Skeleton />
@@ -462,21 +468,25 @@ const PortfolioDetailContainer = () => {
               )}
 
               {/* Admin controls */}
-              {isAdmin && (
+              {(canEdit || canDelete) && (
                 <div className="flex items-center gap-3 pt-2 border-t border-gray-100 dark:border-slate-700">
-                  <Link
-                    to={`/portfolio/edit/${id}`}
-                    className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 px-3 py-2 rounded-lg transition"
-                  >
-                    <Icon name="FaPenToSquare" /> Edit
-                  </Link>
-                  <button
-                    onClick={handleDelete}
-                    disabled={isDeleting}
-                    className="inline-flex items-center gap-2 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 px-3 py-2 rounded-lg transition disabled:opacity-50"
-                  >
-                    <Icon name="FaTrash" /> {isDeleting ? 'Deleting…' : 'Delete'}
-                  </button>
+                  {canEdit && (
+                    <Link
+                      to={`/portfolio/edit/${id}`}
+                      className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 px-3 py-2 rounded-lg transition"
+                    >
+                      <Icon name="FaPenToSquare" /> Edit
+                    </Link>
+                  )}
+                  {canDelete && (
+                    <button
+                      onClick={handleDelete}
+                      disabled={isDeleting}
+                      className="inline-flex items-center gap-2 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 px-3 py-2 rounded-lg transition disabled:opacity-50"
+                    >
+                      <Icon name="FaTrash" /> {isDeleting ? 'Deleting…' : 'Delete'}
+                    </button>
+                  )}
                 </div>
               )}
             </div>

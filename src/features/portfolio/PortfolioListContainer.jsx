@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom'
-import { useSelector } from 'react-redux'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useGetPortfolioQuery, useDeletePortfolioMutation } from '../../store/redux/apiSlice'
 import TiltCard from '../../common/TiltCard.jsx'
 import FlipCard from '../../common/FlipCard.jsx'
 import Reveal from '../../common/Reveal.jsx'
 import Icon from '../../utils/iconMap.jsx'
+import usePermissions from '../../hooks/usePermissions.js'
 
 // ── Skeleton Card ──────────────────────────────────────────────────────────
 const SkeletonCard = () => (
@@ -114,8 +114,8 @@ const CardBack = ({ item }) => (
   </div>
 )
 
-// ── Portfolio Card (with admin actions) ─────────────────────────────────────
-const PortfolioCard = ({ item, isAdmin }) => {
+// ── Portfolio Card (with permissioned actions) ─────────────────────────────
+const PortfolioCard = ({ item, canEdit, canDelete }) => {
   const [deletePortfolio, { isLoading: isDeleting }] = useDeletePortfolioMutation()
 
   const handleDelete = async (e) => {
@@ -129,24 +129,28 @@ const PortfolioCard = ({ item, isAdmin }) => {
     <div className="relative">
       {/* Sirf admin ko Edit/Delete dikhega, baaki kisi user ko nahi.
           Yeh buttons FlipCard ke bahar (sibling) hain isliye click se card flip nahi hota. */}
-      {isAdmin && (
+      {(canEdit || canDelete) && (
         <div className="absolute top-3 right-3 z-30 flex items-center gap-1.5">
-          <Link
-            to={`/portfolio/edit/${item._id}`}
-            onClick={(e) => e.stopPropagation()}
-            title="Edit project"
-            className="cursor-pointer w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/90 text-blue-600 dark:text-blue-400 backdrop-blur-sm flex items-center justify-center shadow hover:bg-white dark:hover:bg-slate-900 transition"
-          >
-            <Icon name="FaPenToSquare" className="text-xs" />
-          </Link>
-          <button
-            onClick={handleDelete}
-            disabled={isDeleting}
-            title="Delete project"
-            className="cursor-pointer w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/90 text-red-600 dark:text-red-400 backdrop-blur-sm flex items-center justify-center shadow hover:bg-white dark:hover:bg-slate-900 transition"
-          >
-            <Icon name="FaTrash" className="text-xs" />
-          </button>
+          {canEdit && (
+            <Link
+              to={`/portfolio/edit/${item._id}`}
+              onClick={(e) => e.stopPropagation()}
+              title="Edit project"
+              className="cursor-pointer w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/90 text-blue-600 dark:text-blue-400 backdrop-blur-sm flex items-center justify-center shadow hover:bg-white dark:hover:bg-slate-900 transition"
+            >
+              <Icon name="FaPenToSquare" className="text-xs" />
+            </Link>
+          )}
+          {canDelete && (
+            <button
+              onClick={handleDelete}
+              disabled={isDeleting}
+              title="Delete project"
+              className="cursor-pointer w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/90 text-red-600 dark:text-red-400 backdrop-blur-sm flex items-center justify-center shadow hover:bg-white dark:hover:bg-slate-900 transition"
+            >
+              <Icon name="FaTrash" className="text-xs" />
+            </button>
+          )}
         </div>
       )}
 
@@ -164,7 +168,10 @@ const PortfolioCard = ({ item, isAdmin }) => {
 // ── Main Container ─────────────────────────────────────────────────────────
 const PortfolioListContainer = () => {
   const { data: items, isLoading, isError } = useGetPortfolioQuery()
-  const isAdmin = useSelector((s) => s.auth.user?.role === 'admin')
+  const { can } = usePermissions()
+  const canCreate = can('portfolio', 'create')
+  const canEdit = can('portfolio', 'edit')
+  const canDelete = can('portfolio', 'delete')
 
   return (
     <section className="py-12 md:py-16 px-4 md:px-6 max-w-7xl mx-auto min-h-screen">
@@ -183,7 +190,7 @@ const PortfolioListContainer = () => {
         <p className="text-gray-500 dark:text-gray-400 text-sm md:text-base max-w-xl mx-auto">
           Hover over a card to explore each project. Click to flip on mobile.
         </p>
-        {isAdmin && (
+        {canCreate && (
           <div className="mt-4">
             <Link
               to="/portfolio/add"
@@ -233,7 +240,7 @@ const PortfolioListContainer = () => {
                   exit={{ opacity: 0, scale: 0.9 }}
                   transition={{ duration: 0.35, type: 'spring', stiffness: 220, damping: 20 }}
                 >
-                  <PortfolioCard item={item} isAdmin={isAdmin} />
+                  <PortfolioCard item={item} canEdit={canEdit} canDelete={canDelete} />
                 </motion.div>
               </Reveal>
             ))}

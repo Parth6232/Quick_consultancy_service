@@ -8,6 +8,7 @@ import GradientBorderCard from '../../common/GradientBorderCard.jsx'
 import Reveal from '../../common/Reveal.jsx'
 import Icon from '../../utils/iconMap.jsx'
 import ShareModal from '../../common/ShareModal.jsx'
+import usePermissions from '../../hooks/usePermissions.js'
 
 // ── Skeleton Card ──────────────────────────────────────────────────────────
 const SkeletonCard = () => (
@@ -26,7 +27,7 @@ const SkeletonCard = () => (
 )
 
 // ── Blog Card ──────────────────────────────────────────────────────────────
-const BlogCard = ({ post, index, isAdmin, onShare }) => {
+const BlogCard = ({ post, index, canEdit, canDelete, onShare }) => {
   const excerpt = post.content?.length > 120 ? post.content.slice(0, 120) + '…' : post.content
   const [likeBlog] = useLikeBlogMutation()
   const [deleteBlog, { isLoading: isDeleting }] = useDeleteBlogMutation()
@@ -70,28 +71,28 @@ const BlogCard = ({ post, index, isAdmin, onShare }) => {
           >
             <Icon name="FaShareNodes" className="text-xs" />
           </button>
-          {isAdmin && (
-            <>
-              <Link
-                to={`/blog/edit/${post._id}`}
-                onClick={(e) => e.stopPropagation()}
-                title="Edit post"
-                aria-label="Edit post"
-                className="cursor-pointer w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/90 text-blue-600 dark:text-blue-400 backdrop-blur-sm flex items-center justify-center shadow hover:bg-white dark:hover:bg-slate-900 transition"
-              >
-                <Icon name="FaPenToSquare" className="text-xs" />
-              </Link>
-              <button
-                type="button"
-                onClick={handleDelete}
-                disabled={isDeleting}
-                title="Delete post"
-                aria-label="Delete post"
-                className="cursor-pointer w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/90 text-red-600 dark:text-red-400 backdrop-blur-sm flex items-center justify-center shadow hover:bg-white dark:hover:bg-slate-900 transition"
-              >
-                <Icon name="FaTrash" className="text-xs" />
-              </button>
-            </>
+          {canEdit && (
+            <Link
+              to={`/blog/edit/${post._id}`}
+              onClick={(e) => e.stopPropagation()}
+              title="Edit post"
+              aria-label="Edit post"
+              className="cursor-pointer w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/90 text-blue-600 dark:text-blue-400 backdrop-blur-sm flex items-center justify-center shadow hover:bg-white dark:hover:bg-slate-900 transition"
+            >
+              <Icon name="FaPenToSquare" className="text-xs" />
+            </Link>
+          )}
+          {canDelete && (
+            <button
+              type="button"
+              onClick={handleDelete}
+              disabled={isDeleting}
+              title="Delete post"
+              aria-label="Delete post"
+              className="cursor-pointer w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/90 text-red-600 dark:text-red-400 backdrop-blur-sm flex items-center justify-center shadow hover:bg-white dark:hover:bg-slate-900 transition"
+            >
+              <Icon name="FaTrash" className="text-xs" />
+            </button>
           )}
         </div>
 
@@ -170,7 +171,10 @@ const BlogCard = ({ post, index, isAdmin, onShare }) => {
 // ── Main Container ─────────────────────────────────────────────────────────
 const BlogListContainer = () => {
   const { data: blogs, isLoading, isError } = useGetBlogsQuery()
-  const isAdmin = useSelector((s) => s.auth.user?.role === 'admin')
+  const { can } = usePermissions()
+  const canCreate = can('blog', 'create')
+  const canEdit = can('blog', 'edit')
+  const canDelete = can('blog', 'delete')
   const [sharePost, setSharePost] = useState(null)
 
   return (
@@ -190,7 +194,7 @@ const BlogListContainer = () => {
         <p className="text-gray-500 dark:text-gray-400 text-sm md:text-base max-w-xl mx-auto">
           Stay informed with our latest articles on tax, legal, business strategy, and more.
         </p>
-        {isAdmin && (
+        {canCreate && (
           <div className="mt-4">
             <Link
               to="/blog/create"
@@ -240,7 +244,7 @@ const BlogListContainer = () => {
                 exit={{ opacity: 0, scale: 0.9 }}
                 transition={{ duration: 0.35, type: 'spring', stiffness: 220, damping: 20 }}
               >
-                <BlogCard post={post} index={i} isAdmin={isAdmin} onShare={() => setSharePost(post)} />
+                <BlogCard post={post} index={i} canEdit={canEdit} canDelete={canDelete} onShare={() => setSharePost(post)} />
               </motion.div>
             ))}
           </AnimatePresence>

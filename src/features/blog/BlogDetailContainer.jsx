@@ -7,6 +7,7 @@ import Reveal from '../../common/Reveal.jsx'
 import Icon from '../../utils/iconMap.jsx'
 import Button from '../../common/Button.jsx'
 import ShareModal from '../../common/ShareModal.jsx'
+import usePermissions from '../../hooks/usePermissions.js'
 
 // ── Like Particle Burst ────────────────────────────────────────────────────
 const HeartParticle = ({ i }) => {
@@ -50,7 +51,9 @@ const BlogDetailContainer = () => {
   const [addComment] = useAddCommentMutation()
   const [deleteBlog, { isLoading: isDeleting }] = useDeleteBlogMutation()
   const token = useSelector((s) => s.auth.token)
-  const isAdmin = useSelector((s) => s.auth.user?.role === 'admin')
+  const { can } = usePermissions()
+  const canEdit = can('blog', 'edit')
+  const canDelete = can('blog', 'delete')
 
   const [burst, setBurst] = useState(false)
   const [shareOpen, setShareOpen] = useState(false)
@@ -85,11 +88,15 @@ const BlogDetailContainer = () => {
     setTimeout(() => setSubmitted(false), 3000)
   }
 
-  // Sirf admin — delete se pehle confirm zaroor le
+  // Sirf authorized — delete se pehle confirm zaroor le
   const handleDelete = async () => {
     if (!window.confirm('Kya aap sach me is post ko delete karna chahte hain?')) return
-    await deleteBlog(id)
-    navigate('/blog')
+    try {
+      await deleteBlog(id).unwrap()
+      navigate('/blog')
+    } catch {
+      // handled by API slice / UI
+    }
   }
 
   if (isLoading) return <Skeleton />
@@ -132,23 +139,23 @@ const BlogDetailContainer = () => {
           >
             <Icon name="FaShareNodes" /> Share
           </button>
-          {isAdmin && (
-            <>
-              <Link
-                to={`/blog/edit/${post._id}`}
-                className="cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-500/20 px-3 py-2 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-500/20 transition"
-              >
-                <Icon name="FaPenToSquare" /> Edit
-              </Link>
-              <button
-                type="button"
-                onClick={handleDelete}
-                disabled={isDeleting}
-                className="cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-500/10 border border-red-100 dark:border-red-500/20 px-3 py-2 rounded-lg hover:bg-red-100 dark:hover:bg-red-500/20 transition"
-              >
-                <Icon name="FaTrash" /> {isDeleting ? 'Deleting…' : 'Delete'}
-              </button>
-            </>
+          {canEdit && (
+            <Link
+              to={`/blog/edit/${post._id}`}
+              className="cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-500/20 px-3 py-2 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-500/20 transition"
+            >
+              <Icon name="FaPenToSquare" /> Edit
+            </Link>
+          )}
+          {canDelete && (
+            <button
+              type="button"
+              onClick={handleDelete}
+              disabled={isDeleting}
+              className="cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-500/10 border border-red-100 dark:border-red-500/20 px-3 py-2 rounded-lg hover:bg-red-100 dark:hover:bg-red-500/20 transition"
+            >
+              <Icon name="FaTrash" /> {isDeleting ? 'Deleting…' : 'Delete'}
+            </button>
           )}
         </div>
       </div>

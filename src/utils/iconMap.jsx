@@ -77,6 +77,19 @@ import {
   FaMagnifyingGlassMinus,
   FaMaximize,
   FaRotateLeft,
+  FaGaugeHigh,
+  FaClockRotateLeft,
+  FaShieldHalved,
+  FaKey,
+  FaFilter,
+  FaArrowsRotate,
+  FaBan,
+  FaCopy,
+  FaWandMagicSparkles,
+  FaSliders,
+  FaUserPlus,
+  FaUserCheck,
+  FaCircleInfo,
 } from 'react-icons/fa6'
 
 export const ICONS = {
@@ -161,6 +174,19 @@ export const ICONS = {
   FaMagnifyingGlassMinus,
   FaMaximize,
   FaRotateLeft,
+  FaGaugeHigh,
+  FaClockRotateLeft,
+  FaShieldHalved,
+  FaKey,
+  FaFilter,
+  FaArrowsRotate,
+  FaBan,
+  FaCopy,
+  FaWandMagicSparkles,
+  FaSliders,
+  FaUserPlus,
+  FaUserCheck,
+  FaCircleInfo,
 }
 
 const Icon = ({ name, className = '' }) => {

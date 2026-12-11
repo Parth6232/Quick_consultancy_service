@@ -10,6 +10,7 @@ import {
 import Reveal from '../../common/Reveal'
 import Icon from '../../utils/iconMap'
 import timeAgo from '../../utils/timeAgo'
+import usePermissions from '../../hooks/usePermissions'
 
 const StatusBadge = ({ status }) => {
   const styles = {
@@ -26,7 +27,7 @@ const StatusBadge = ({ status }) => {
   )
 }
 
-const ApplicationModal = ({ appId, onClose }) => {
+const ApplicationModal = ({ appId, onClose, canUpdate }) => {
   const { data: app, isLoading, isError } = useGetApplicationByIdQuery(appId)
   const [updateStatus, { isLoading: isUpdating }] = useUpdateApplicationStatusMutation()
 
@@ -87,18 +88,22 @@ const ApplicationModal = ({ appId, onClose }) => {
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Status:</span>
-                    <select 
-                      value={app.status}
-                      onChange={handleStatusChange}
-                      disabled={isUpdating}
-                      className="px-3 py-1.5 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-600 rounded-lg text-sm font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    >
-                      <option value="New">New</option>
-                      <option value="Reviewed">Reviewed</option>
-                      <option value="Shortlisted">Shortlisted</option>
-                      <option value="Rejected">Rejected</option>
-                      <option value="Hired">Hired</option>
-                    </select>
+                    {canUpdate ? (
+                      <select 
+                        value={app.status}
+                        onChange={handleStatusChange}
+                        disabled={isUpdating}
+                        className="px-3 py-1.5 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-600 rounded-lg text-sm font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      >
+                        <option value="New">New</option>
+                        <option value="Reviewed">Reviewed</option>
+                        <option value="Shortlisted">Shortlisted</option>
+                        <option value="Rejected">Rejected</option>
+                        <option value="Hired">Hired</option>
+                      </select>
+                    ) : (
+                      <StatusBadge status={app.status} />
+                    )}
                   </div>
                 </div>
                 
@@ -215,6 +220,10 @@ const ApplicationModal = ({ appId, onClose }) => {
 
 
 const AdminApplicationsContainer = () => {
+  const { can } = usePermissions()
+  const canUpdate = can('applications', 'update')
+  const canDelete = can('applications', 'delete')
+
   const [selectedJob, setSelectedJob] = useState('')
   const [selectedStatus, setSelectedStatus] = useState('')
   const [searchTerm, setSearchTerm] = useState('')
@@ -362,18 +371,20 @@ const AdminApplicationsContainer = () => {
                         {timeAgo(app.createdAt)}
                       </td>
                       <td className="px-6 py-4">
-                        <select
-                          value={app.status}
-                          onChange={(e) => handleStatusChange(app._id, e.target.value)}
-                          className="bg-transparent text-sm font-semibold focus:outline-none cursor-pointer"
-                        >
-                          <option value="New">New</option>
-                          <option value="Reviewed">Reviewed</option>
-                          <option value="Shortlisted">Shortlisted</option>
-                          <option value="Rejected">Rejected</option>
-                          <option value="Hired">Hired</option>
-                        </select>
-                        <div className="mt-1">
+                        {canUpdate && (
+                          <select
+                            value={app.status}
+                            onChange={(e) => handleStatusChange(app._id, e.target.value)}
+                            className="bg-transparent text-sm font-semibold focus:outline-none cursor-pointer mb-1"
+                          >
+                            <option value="New">New</option>
+                            <option value="Reviewed">Reviewed</option>
+                            <option value="Shortlisted">Shortlisted</option>
+                            <option value="Rejected">Rejected</option>
+                            <option value="Hired">Hired</option>
+                          </select>
+                        )}
+                        <div>
                           <StatusBadge status={app.status} />
                         </div>
                       </td>
@@ -385,14 +396,16 @@ const AdminApplicationsContainer = () => {
                           >
                             Details
                           </button>
-                          <button 
-                            onClick={() => handleDelete(app._id)}
-                            disabled={isDeleting}
-                            className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors"
-                            title="Delete"
-                          >
-                            <Icon name="FaTrash" />
-                          </button>
+                          {canDelete && (
+                            <button 
+                              onClick={() => handleDelete(app._id)}
+                              disabled={isDeleting}
+                              className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                              title="Delete"
+                            >
+                              <Icon name="FaTrash" />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -407,7 +420,7 @@ const AdminApplicationsContainer = () => {
       {/* Modal for Details */}
       <AnimatePresence>
         {viewAppId && (
-          <ApplicationModal appId={viewAppId} onClose={() => setViewAppId(null)} />
+          <ApplicationModal appId={viewAppId} canUpdate={canUpdate} onClose={() => setViewAppId(null)} />
         )}
       </AnimatePresence>
     </section>

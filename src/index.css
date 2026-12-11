@@ -186,6 +186,7 @@ html {
 /* Nav underline */
 .nav-link {
   position: relative;
+  transition: color 0.2s ease;
 }
 .nav-link::after {
   content: '';
@@ -199,6 +200,16 @@ html {
 }
 .nav-link:hover::after {
   width: 100%;
+}
+.nav-link[aria-current='page'] {
+  color: #2563eb;
+}
+.dark .nav-link[aria-current='page'] {
+  color: #60a5fa;
+}
+.nav-link[aria-current='page']::after {
+  width: 100%;
+  background: linear-gradient(90deg, #2563eb, #10b981);
 }
 
 /* Chat pulse */

@@ -4,10 +4,14 @@ import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { toggleTheme } from '../store/redux/slices/themeSlice.js'
 import { logout } from '../store/redux/slices/authSlice.js'
+import { apiSlice } from '../store/redux/apiSlice.js'
 import Icon from '../utils/iconMap.jsx'
 import UserAvatar from './UserAvatar.jsx'
 import logo from '../assets/logo.jpeg'
 import { CONTACT } from '../constant/siteData.js'
+import { NAV_LINKS, isNavActive } from '../constant/navLinks.js'
+import usePermissions from '../hooks/usePermissions.js'
+import { getAdminQuickActions } from '../utils/permissions.js'
 import MobileSidebar from './MobileSidebar.jsx'
 
 // ─── Dropdown animation variants ─────────────────────────────────────────────
@@ -18,14 +22,23 @@ const dropdownVariants = {
 }
 
 // ─── User dropdown ────────────────────────────────────────────────────────────
-const UserDropdown = ({ user, onClose }) => {
+const UserDropdown = ({ user, isSuperAdmin, isStaff, can, onClose }) => {
   const dispatch  = useDispatch()
   const navigate  = useNavigate()
-  const isAdmin   = user?.role === 'admin'
+
+  const quickActions = getAdminQuickActions({ isSuperAdmin, can })
+  const subtitle = isSuperAdmin ? 'Administrator' : isStaff ? 'Staff' : user.email
+  const badgeText = isSuperAdmin ? '👑 Admin' : isStaff ? '🧑‍💼 Staff' : 'User'
+  const badgeClass = isSuperAdmin
+    ? 'bg-yellow-100 dark:bg-yellow-500/20 text-yellow-700 dark:text-yellow-400'
+    : isStaff
+      ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400'
+      : 'bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-400'
 
   const handleLogout = () => {
     onClose()
     dispatch(logout())
+    dispatch(apiSlice.util.resetApiState())
     navigate('/')
   }
 
@@ -44,57 +57,31 @@ const UserDropdown = ({ user, onClose }) => {
     >
       {/* Profile header */}
       <div className="flex items-center gap-3 px-4 py-4 bg-gray-50 dark:bg-slate-900/60 border-b border-gray-100 dark:border-slate-700">
-        <UserAvatar name={user.name} size="lg" isAdmin={isAdmin} />
+        <UserAvatar name={user.name} size="lg" isAdmin={isSuperAdmin} />
         <div className="min-w-0">
           <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{user.name}</p>
-          {isAdmin ? (
-            <p className="text-xs text-gray-500 dark:text-gray-400">Administrator</p>
-          ) : (
-            user.email && (
-              <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{user.email}</p>
-            )
+          {subtitle && (
+            <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{subtitle}</p>
           )}
-          <span className={`inline-flex items-center mt-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-            isAdmin
-              ? 'bg-yellow-100 dark:bg-yellow-500/20 text-yellow-700 dark:text-yellow-400'
-              : 'bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-400'
-          }`}>
-            {isAdmin ? '👑 Admin' : 'User'}
+          <span className={`inline-flex items-center mt-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${badgeClass}`}>
+            {badgeText}
           </span>
         </div>
       </div>
 
-      {/* Admin quick-actions */}
-      {isAdmin && (
+      {/* Admin / Staff quick-actions */}
+      {quickActions.length > 0 && (
         <div className="py-1 border-b border-gray-100 dark:border-slate-700">
-          <button
-            onClick={() => handleNav('/blog/create')}
-            className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-slate-700 transition cursor-pointer text-left"
-          >
-            <Icon name="FaNewspaper" className="text-blue-500 text-xs shrink-0" />
-            Add Blog Post
-          </button>
-          <button
-            onClick={() => handleNav('/portfolio/add')}
-            className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-slate-700 transition cursor-pointer text-left"
-          >
-            <Icon name="FaBriefcase" className="text-blue-500 text-xs shrink-0" />
-            Add Portfolio
-          </button>
-          <button
-            onClick={() => handleNav('/careers/create')}
-            className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-slate-700 transition cursor-pointer text-left"
-          >
-            <Icon name="FaPlus" className="text-blue-500 text-xs shrink-0" />
-            Post a Job
-          </button>
-          <button
-            onClick={() => handleNav('/admin/applications')}
-            className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-slate-700 transition cursor-pointer text-left"
-          >
-            <Icon name="FaUsers" className="text-blue-500 text-xs shrink-0" />
-            Job Applications
-          </button>
+          {quickActions.map((item) => (
+            <button
+              key={item.to}
+              onClick={() => handleNav(item.to)}
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-slate-700 transition cursor-pointer text-left"
+            >
+              <Icon name={item.icon} className="text-blue-500 text-xs shrink-0" />
+              {item.label}
+            </button>
+          ))}
         </div>
       )}
 
@@ -117,12 +104,11 @@ const Header = () => {
   const dispatch  = useDispatch()
   const location  = useLocation()
   const mode      = useSelector((s) => s.theme.mode)
-  const user      = useSelector((s) => s.auth.user)
+  const { user, isSuperAdmin, isStaff, can } = usePermissions()
   const [menuOpen,     setMenuOpen]     = useState(false)
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const dropdownRef = useRef(null)
 
-  const isAdmin = user?.role === 'admin'
   const isUser  = user?.role === 'user'
 
   const closeDropdown = useCallback(() => setDropdownOpen(false), [])
@@ -195,12 +181,19 @@ const Header = () => {
 
         {/* ── Center: desktop nav links ────────────────────────────────── */}
         <div className="hidden md:flex space-x-6 text-sm font-medium text-slate-700 dark:text-gray-300">
-          <Link to="/"          className="nav-link cursor-pointer">Home</Link>
-          <Link to="/about"     className="nav-link cursor-pointer">About</Link>
-          <Link to="/services"  className="nav-link cursor-pointer">Services</Link>
-          <Link to="/blog"      className="nav-link cursor-pointer">Blog</Link>
-          <Link to="/portfolio" className="nav-link cursor-pointer">Portfolio</Link>
-          <Link to="/careers"   className="nav-link cursor-pointer">Careers</Link>
+          {NAV_LINKS.map((link) => {
+            const active = isNavActive(location.pathname, link)
+            return (
+              <Link
+                key={link.to}
+                to={link.to}
+                aria-current={active ? 'page' : undefined}
+                className="nav-link cursor-pointer"
+              >
+                {link.label}
+              </Link>
+            )
+          })}
         </div>
 
         {/* ── Right: theme + user/login + CTA ─────────────────────────── */}
@@ -215,7 +208,7 @@ const Header = () => {
           </button>
 
           {/* Avatar + dropdown (logged in) */}
-          {(isUser || isAdmin) && (
+          {(isUser || isSuperAdmin || isStaff) && (
             <div ref={dropdownRef} className="relative hidden md:block">
               <button
                 onClick={() => setDropdownOpen((v) => !v)}
@@ -224,12 +217,18 @@ const Header = () => {
                 aria-label="Account menu"
                 className="cursor-pointer rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 active:scale-95 transition"
               >
-                <UserAvatar name={user.name} size="sm" isAdmin={isAdmin} />
+                <UserAvatar name={user.name} size="sm" isAdmin={isSuperAdmin} />
               </button>
 
               <AnimatePresence>
                 {dropdownOpen && (
-                  <UserDropdown user={user} onClose={closeDropdown} />
+                  <UserDropdown
+                    user={user}
+                    isSuperAdmin={isSuperAdmin}
+                    isStaff={isStaff}
+                    can={can}
+                    onClose={closeDropdown}
+                  />
                 )}
               </AnimatePresence>
             </div>

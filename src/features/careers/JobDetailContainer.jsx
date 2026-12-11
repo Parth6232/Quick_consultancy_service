@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
-import { useSelector } from 'react-redux'
 import { useGetJobByIdQuery, useDeleteJobMutation, useUpdateJobMutation } from '../../store/redux/apiSlice'
 import Reveal from '../../common/Reveal'
 import Icon from '../../utils/iconMap'
@@ -8,12 +7,21 @@ import timeAgo from '../../utils/timeAgo'
 import ApplyForm from './ApplyForm'
 import { unescapeNewlines } from '../../utils/formatText'
 import ShareJobModal from './ShareJobModal'
+import usePermissions from '../../hooks/usePermissions'
 
 const JobDetailContainer = () => {
   const { id } = useParams()
   const navigate = useNavigate()
   const { data: job, isLoading, isError } = useGetJobByIdQuery(id)
-  const isAdmin = useSelector((s) => s.auth.user?.role === 'admin')
+  const { can, canAny } = usePermissions()
+  const canEdit = can('jobs', 'edit')
+  const canDelete = can('jobs', 'delete')
+  const canSeeAllJobs = canAny([
+    ['jobs', 'create'],
+    ['jobs', 'edit'],
+    ['jobs', 'delete'],
+    ['applications', 'view'],
+  ])
   const [shareOpen, setShareOpen] = useState(false)
   
   const [deleteJob, { isLoading: isDeleting }] = useDeleteJobMutation()
@@ -21,8 +29,12 @@ const JobDetailContainer = () => {
 
   const handleDelete = async () => {
     if (!window.confirm('Are you sure you want to delete this job?')) return
-    await deleteJob(id)
-    navigate('/careers')
+    try {
+      await deleteJob(id).unwrap()
+      navigate('/careers')
+    } catch {
+      // handled by API slice
+    }
   }
 
   const handleToggleActive = async () => {
@@ -75,35 +87,41 @@ const JobDetailContainer = () => {
       <Reveal delay={0.1}>
         <div className="bg-white dark:bg-slate-800 rounded-3xl p-8 md:p-10 mb-10 shadow-sm border border-gray-100 dark:border-slate-700/60 relative">
           
-          {isAdmin && (
+          {(canEdit || canDelete) && (
             <div className="absolute top-6 right-6 z-10 flex items-center gap-2">
-              <button
-                onClick={handleToggleActive}
-                aria-label={job.isActive ? "Close applications" : "Open applications"}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
-                  job.isActive 
-                    ? 'border-green-200 text-green-700 bg-green-50 hover:bg-green-100 dark:border-green-800/50 dark:text-green-400 dark:bg-green-900/20' 
-                    : 'border-gray-200 text-gray-700 bg-gray-50 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:bg-slate-700/50'
-                }`}
-              >
-                <Icon name={job.isActive ? "FaEye" : "FaEyeSlash"} />
-                {job.isActive ? 'Active' : 'Closed'}
-              </button>
-              <Link
-                to={`/careers/edit/${job._id}`}
-                aria-label="Edit Job"
-                className="flex items-center justify-center w-9 h-9 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 dark:bg-blue-900/30 dark:text-blue-400 transition-colors"
-              >
-                <Icon name="FaPenToSquare" />
-              </Link>
-              <button
-                onClick={handleDelete}
-                disabled={isDeleting}
-                aria-label="Delete Job"
-                className="flex items-center justify-center w-9 h-9 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-900/30 dark:text-red-400 transition-colors"
-              >
-                <Icon name="FaTrash" />
-              </button>
+              {canEdit && (
+                <>
+                  <button
+                    onClick={handleToggleActive}
+                    aria-label={job.isActive ? "Close applications" : "Open applications"}
+                    className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
+                      job.isActive 
+                        ? 'border-green-200 text-green-700 bg-green-50 hover:bg-green-100 dark:border-green-800/50 dark:text-green-400 dark:bg-green-900/20' 
+                        : 'border-gray-200 text-gray-700 bg-gray-50 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:bg-slate-700/50'
+                    }`}
+                  >
+                    <Icon name={job.isActive ? "FaEye" : "FaEyeSlash"} />
+                    {job.isActive ? 'Active' : 'Closed'}
+                  </button>
+                  <Link
+                    to={`/careers/edit/${job._id}`}
+                    aria-label="Edit Job"
+                    className="flex items-center justify-center w-9 h-9 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 dark:bg-blue-900/30 dark:text-blue-400 transition-colors"
+                  >
+                    <Icon name="FaPenToSquare" />
+                  </Link>
+                </>
+              )}
+              {canDelete && (
+                <button
+                  onClick={handleDelete}
+                  disabled={isDeleting}
+                  aria-label="Delete Job"
+                  className="flex items-center justify-center w-9 h-9 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-900/30 dark:text-red-400 transition-colors"
+                >
+                  <Icon name="FaTrash" />
+                </button>
+              )}
             </div>
           )}
 
@@ -118,7 +136,7 @@ const JobDetailContainer = () => {
               </div>
 
               <div className="flex-1 min-w-0 w-full">
-                {!job.isActive && !isAdmin && (
+                {!job.isActive && !canSeeAllJobs && (
                   <div className="mb-4 inline-block bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 px-3 py-1 rounded-full text-sm font-semibold border border-red-200 dark:border-red-800/50">
                     Applications Closed
                   </div>
@@ -173,7 +191,7 @@ const JobDetailContainer = () => {
             </div>
           ) : (
             <>
-              {!job.isActive && !isAdmin && (
+              {!job.isActive && !canSeeAllJobs && (
                 <div className="mb-4 inline-block bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 px-3 py-1 rounded-full text-sm font-semibold border border-red-200 dark:border-red-800/50">
                   Applications Closed
                 </div>

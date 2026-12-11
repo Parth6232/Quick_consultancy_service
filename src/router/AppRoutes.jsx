@@ -18,6 +18,7 @@ import CareersPage from '../pages/CareersPage.jsx'
 import JobDetailPage from '../pages/JobDetailPage.jsx'
 import CreateJobPage from '../pages/CreateJobPage.jsx'
 import AdminApplicationsPage from '../pages/AdminApplicationsPage.jsx'
+import AdminDashboardPage from '../pages/AdminDashboardPage.jsx'
 
 const ContactRedirect = () => {
   const location = useLocation()
@@ -36,7 +37,7 @@ const AppRoutes = () => {
       <Route
         path="/blog/create"
         element={
-          <ProtectedAdminRoute>
+          <ProtectedAdminRoute permission={['blog', 'create']}>
             <CreateBlogPage />
           </ProtectedAdminRoute>
         }
@@ -44,7 +45,7 @@ const AppRoutes = () => {
       <Route
         path="/blog/edit/:id"
         element={
-          <ProtectedAdminRoute>
+          <ProtectedAdminRoute permission={['blog', 'edit']}>
             <CreateBlogPage />
           </ProtectedAdminRoute>
         }
@@ -53,7 +54,7 @@ const AppRoutes = () => {
       <Route
         path="/portfolio/add"
         element={
-          <ProtectedAdminRoute>
+          <ProtectedAdminRoute permission={['portfolio', 'create']}>
             <AddPortfolioPage />
           </ProtectedAdminRoute>
         }
@@ -61,7 +62,7 @@ const AppRoutes = () => {
       <Route
         path="/portfolio/edit/:id"
         element={
-          <ProtectedAdminRoute>
+          <ProtectedAdminRoute permission={['portfolio', 'edit']}>
             <AddPortfolioPage />
           </ProtectedAdminRoute>
         }
@@ -77,7 +78,7 @@ const AppRoutes = () => {
       <Route
         path="/careers/create"
         element={
-          <ProtectedAdminRoute>
+          <ProtectedAdminRoute permission={['jobs', 'create']}>
             <CreateJobPage />
           </ProtectedAdminRoute>
         }
@@ -85,7 +86,7 @@ const AppRoutes = () => {
       <Route
         path="/careers/edit/:id"
         element={
-          <ProtectedAdminRoute>
+          <ProtectedAdminRoute permission={['jobs', 'edit']}>
             <CreateJobPage />
           </ProtectedAdminRoute>
         }
@@ -94,8 +95,16 @@ const AppRoutes = () => {
       <Route
         path="/admin/applications"
         element={
-          <ProtectedAdminRoute>
+          <ProtectedAdminRoute permission={['applications', 'view']}>
             <AdminApplicationsPage />
+          </ProtectedAdminRoute>
+        }
+      />
+      <Route
+        path="/admin/dashboard"
+        element={
+          <ProtectedAdminRoute superAdminOnly>
+            <AdminDashboardPage />
           </ProtectedAdminRoute>
         }
       />

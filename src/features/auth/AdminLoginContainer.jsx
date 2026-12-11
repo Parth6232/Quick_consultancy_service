@@ -1,11 +1,12 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useDispatch } from 'react-redux'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { useAdminLoginMutation } from '../../store/redux/apiSlice'
 import { setCredentials } from '../../store/redux/slices/authSlice'
+import { firstAllowedAdminRoute } from '../../utils/permissions.js'
 import Icon from '../../utils/iconMap.jsx'
 import Reveal from '../../common/Reveal.jsx'
 import Button from '../../common/Button.jsx'
@@ -18,8 +19,15 @@ const schema = z.object({
 const AdminLoginContainer = () => {
   const dispatch = useDispatch()
   const navigate = useNavigate()
+  const location = useLocation()
   const [adminLogin, { isLoading }] = useAdminLoginMutation()
-  const [errorMsg, setErrorMsg] = useState('')
+  const [errorMsg, setErrorMsg] = useState(location.state?.message || '')
+
+  useEffect(() => {
+    if (location.state?.message) {
+      setErrorMsg(location.state.message)
+    }
+  }, [location.state?.message])
 
   const {
     register,
@@ -35,7 +43,7 @@ const AdminLoginContainer = () => {
     try {
       const result = await adminLogin(data).unwrap()
       dispatch(setCredentials({ token: result.token, user: result.user }))
-      navigate('/blog/create')
+      navigate(firstAllowedAdminRoute(result.user))
     } catch (err) {
       setErrorMsg(err.data?.message || 'Admin login failed')
     }
@@ -49,10 +57,10 @@ const AdminLoginContainer = () => {
           Restricted Area
         </div>
         <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white">
-          Admin Portal
+          Admin / Staff Login
         </h1>
         <p className="text-gray-500 dark:text-gray-400 text-sm mt-2">
-          Log in with your administrator credentials to manage content.
+          Log in with your administrator or staff credentials to manage content.
         </p>
       </Reveal>
 
@@ -61,7 +69,7 @@ const AdminLoginContainer = () => {
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
             <div>
               <label className="block text-xs md:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Admin Email
+                Admin / Staff Email
               </label>
               <input
                 type="email"

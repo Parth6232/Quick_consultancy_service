@@ -1,18 +1,35 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
+import { showToast } from '../../utils/toast.js'
+
+const rawBaseQuery = fetchBaseQuery({
+  baseUrl: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+  prepareHeaders: (headers, { getState }) => {
+    const token = getState().auth.token
+    if (token) {
+      headers.set('authorization', `Bearer ${token}`)
+    }
+    return headers
+  },
+})
+
+const baseQueryWithForbiddenHandler = async (args, api, extraOptions) => {
+  const result = await rawBaseQuery(args, api, extraOptions)
+  if (result.error?.status === 403) {
+    const url = typeof args === 'string' ? args : args?.url
+    const role = api.getState().auth.user?.role
+    const isAuthEndpoint = url === '/auth/admin/login' || url === '/auth/me'
+    if (!isAuthEndpoint && (role === 'admin' || role === 'staff')) {
+      showToast(result.error?.data?.message || "You don't have permission to do that", 'error')
+      api.dispatch(apiSlice.util.invalidateTags(['Me']))
+    }
+  }
+  return result
+}
 
 export const apiSlice = createApi({
   reducerPath: 'api',
-  baseQuery: fetchBaseQuery({
-    baseUrl:  import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
-    prepareHeaders: (headers, { getState }) => {
-      const token = getState().auth.token
-      if (token) {
-        headers.set('authorization', `Bearer ${token}`)
-      }
-      return headers
-    }
-  }),
-  tagTypes: ['Blog', 'Portfolio', 'Review', 'Job', 'Application'],
+  baseQuery: baseQueryWithForbiddenHandler,
+  tagTypes: ['Blog', 'Portfolio', 'Review', 'Job', 'Application', 'Staff', 'Activity', 'Me'],
   endpoints: (builder) => ({
     // ── Auth Endpoints ─────────────────────────────────────────────────────
     registerUser: builder.mutation({
@@ -23,6 +40,10 @@ export const apiSlice = createApi({
     }),
     adminLogin: builder.mutation({
       query: (body) => ({ url: '/auth/admin/login', method: 'POST', body }),
+    }),
+    getMe: builder.query({
+      query: () => '/auth/me',
+      providesTags: ['Me'],
     }),
 
     // ── Blog Endpoints ─────────────────────────────────────────────────────
@@ -41,7 +62,7 @@ export const apiSlice = createApi({
 
     createBlog: builder.mutation({
       query: (body) => ({ url: '/blogs', method: 'POST', body }),
-      invalidatesTags: [{ type: 'Blog', id: 'LIST' }],
+      invalidatesTags: [{ type: 'Blog', id: 'LIST' }, { type: 'Activity', id: 'LIST' }],
     }),
 
     // Admin: blog post edit karna
@@ -50,6 +71,7 @@ export const apiSlice = createApi({
       invalidatesTags: (result, error, { id }) => [
         { type: 'Blog', id },
         { type: 'Blog', id: 'LIST' },
+        { type: 'Activity', id: 'LIST' },
       ],
     }),
 
@@ -59,6 +81,7 @@ export const apiSlice = createApi({
       invalidatesTags: (result, error, id) => [
         { type: 'Blog', id },
         { type: 'Blog', id: 'LIST' },
+        { type: 'Activity', id: 'LIST' },
       ],
     }),
 
@@ -97,7 +120,7 @@ export const apiSlice = createApi({
 
     createPortfolio: builder.mutation({
       query: (body) => ({ url: '/portfolio', method: 'POST', body }),
-      invalidatesTags: [{ type: 'Portfolio', id: 'LIST' }],
+      invalidatesTags: [{ type: 'Portfolio', id: 'LIST' }, { type: 'Activity', id: 'LIST' }],
     }),
 
     // Admin: portfolio project edit karna
@@ -106,6 +129,7 @@ export const apiSlice = createApi({
       invalidatesTags: (result, error, { id }) => [
         { type: 'Portfolio', id },
         { type: 'Portfolio', id: 'LIST' },
+        { type: 'Activity', id: 'LIST' },
       ],
     }),
 
@@ -115,6 +139,7 @@ export const apiSlice = createApi({
       invalidatesTags: (result, error, id) => [
         { type: 'Portfolio', id },
         { type: 'Portfolio', id: 'LIST' },
+        { type: 'Activity', id: 'LIST' },
       ],
     }),
 
@@ -138,13 +163,14 @@ export const apiSlice = createApi({
     // Admin: review delete karna
     deleteReview: builder.mutation({
       query: (id) => ({ url: `/reviews/${id}`, method: 'DELETE' }),
-      invalidatesTags: [{ type: 'Review', id: 'LIST' }],
+      invalidatesTags: [{ type: 'Review', id: 'LIST' }, { type: 'Activity', id: 'LIST' }],
     }),
 
     // ── Chat Endpoint ──────────────────────────────────────────────────────
     sendChatMessage: builder.mutation({
       query: (body) => ({ url: '/chat', method: 'POST', body }),
     }),
+
     // ── Job Endpoints ──────────────────────────────────────────────────────
     getJobs: builder.query({
       query: () => '/jobs',
@@ -172,13 +198,14 @@ export const apiSlice = createApi({
     }),
     createJob: builder.mutation({
       query: (body) => ({ url: '/jobs', method: 'POST', body }),
-      invalidatesTags: [{ type: 'Job', id: 'LIST' }],
+      invalidatesTags: [{ type: 'Job', id: 'LIST' }, { type: 'Activity', id: 'LIST' }],
     }),
     updateJob: builder.mutation({
       query: ({ id, body }) => ({ url: `/jobs/${id}`, method: 'PATCH', body }),
       invalidatesTags: (result, error, { id }) => [
         { type: 'Job', id },
         { type: 'Job', id: 'LIST' },
+        { type: 'Activity', id: 'LIST' },
       ],
     }),
     deleteJob: builder.mutation({
@@ -186,6 +213,7 @@ export const apiSlice = createApi({
       invalidatesTags: (result, error, id) => [
         { type: 'Job', id },
         { type: 'Job', id: 'LIST' },
+        { type: 'Activity', id: 'LIST' },
       ],
     }),
 
@@ -197,14 +225,14 @@ export const apiSlice = createApi({
     }),
     getApplications: builder.query({
       query: (params) => {
-        let qs = '';
+        let qs = ''
         if (params) {
-          const search = new URLSearchParams();
-          if (params.job) search.append('job', params.job);
-          if (params.status) search.append('status', params.status);
-          qs = search.toString() ? `?${search.toString()}` : '';
+          const search = new URLSearchParams()
+          if (params.job) search.append('job', params.job)
+          if (params.status) search.append('status', params.status)
+          qs = search.toString() ? `?${search.toString()}` : ''
         }
-        return `/applications${qs}`;
+        return `/applications${qs}`
       },
       providesTags: (result) =>
         result
@@ -223,6 +251,7 @@ export const apiSlice = createApi({
       invalidatesTags: (result, error, { id }) => [
         { type: 'Application', id },
         { type: 'Application', id: 'LIST' },
+        { type: 'Activity', id: 'LIST' },
       ],
     }),
     deleteApplication: builder.mutation({
@@ -230,7 +259,61 @@ export const apiSlice = createApi({
       invalidatesTags: (result, error, id) => [
         { type: 'Application', id },
         { type: 'Application', id: 'LIST' },
+        { type: 'Activity', id: 'LIST' },
       ],
+    }),
+
+    // ── Super-Admin Staff & Activity Endpoints ─────────────────────────────
+    getPermissionsCatalog: builder.query({
+      query: () => '/admin/permissions-catalog',
+    }),
+    getStaff: builder.query({
+      query: () => '/admin/staff',
+      providesTags: (result) =>
+        result
+          ? [
+              ...result.map(({ _id }) => ({ type: 'Staff', id: _id })),
+              { type: 'Staff', id: 'LIST' },
+            ]
+          : [{ type: 'Staff', id: 'LIST' }],
+    }),
+    createStaff: builder.mutation({
+      query: (body) => ({ url: '/admin/staff', method: 'POST', body }),
+      invalidatesTags: [{ type: 'Staff', id: 'LIST' }, { type: 'Activity', id: 'LIST' }],
+    }),
+    updateStaff: builder.mutation({
+      query: ({ id, body }) => ({ url: `/admin/staff/${id}`, method: 'PATCH', body }),
+      invalidatesTags: (result, error, { id }) => [
+        { type: 'Staff', id },
+        { type: 'Staff', id: 'LIST' },
+        { type: 'Activity', id: 'LIST' },
+      ],
+    }),
+    deleteStaff: builder.mutation({
+      query: (id) => ({ url: `/admin/staff/${id}`, method: 'DELETE' }),
+      invalidatesTags: (result, error, id) => [
+        { type: 'Staff', id },
+        { type: 'Staff', id: 'LIST' },
+        { type: 'Activity', id: 'LIST' },
+      ],
+    }),
+    getActivity: builder.query({
+      query: (params = {}) => {
+        const search = new URLSearchParams()
+        Object.entries(params).forEach(([key, val]) => {
+          if (val !== undefined && val !== null && val !== '') {
+            search.append(key, String(val))
+          }
+        })
+        const qs = search.toString()
+        return `/admin/activity${qs ? `?${qs}` : ''}`
+      },
+      providesTags: [{ type: 'Activity', id: 'LIST' }],
+    }),
+    getActivitySummary: builder.query({
+      query: ({ days = 30, tzOffset = new Date().getTimezoneOffset() } = {}) =>
+        `/admin/activity/summary?days=${days}&tzOffset=${tzOffset}`,
+      providesTags: [{ type: 'Activity', id: 'LIST' }],
     }),
   }),
 })
@@ -239,6 +322,7 @@ export const {
   useRegisterUserMutation,
   useLoginUserMutation,
   useAdminLoginMutation,
+  useGetMeQuery,
   useGetBlogsQuery,
   useGetBlogByIdQuery,
   useCreateBlogMutation,
@@ -266,4 +350,11 @@ export const {
   useGetApplicationByIdQuery,
   useUpdateApplicationStatusMutation,
   useDeleteApplicationMutation,
+  useGetPermissionsCatalogQuery,
+  useGetStaffQuery,
+  useCreateStaffMutation,
+  useUpdateStaffMutation,
+  useDeleteStaffMutation,
+  useGetActivityQuery,
+  useGetActivitySummaryQuery,
 } = apiSlice

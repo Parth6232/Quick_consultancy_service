@@ -7,6 +7,7 @@ import Icon from '../../utils/iconMap.jsx'
 import { useGetReviewsQuery, useDeleteReviewMutation } from '../../store/redux/apiSlice'
 import { TESTIMONIALS } from '../../constant/siteData.js'
 import timeAgo from '../../utils/timeAgo.js'
+import usePermissions from '../../hooks/usePermissions.js'
 
 // ─── Rating label helper ──────────────────────────────────────────────────────
 const getRatingLabel = (avg) => {
@@ -47,7 +48,7 @@ const SkeletonCard = () => (
 )
 
 // ─── Review Card (live API data) ──────────────────────────────────────────────
-const ReviewCard = ({ review, index, isAdmin }) => {
+const ReviewCard = ({ review, index, canDelete }) => {
   const { name, role, title, quote, rating = 5, createdAt } = review
   const ago = createdAt ? timeAgo(createdAt) : ''
   const [deleteReview, { isLoading: isDeleting }] = useDeleteReviewMutation()
@@ -58,7 +59,9 @@ const ReviewCard = ({ review, index, isAdmin }) => {
     try {
       await deleteReview(review._id).unwrap()
     } catch (err) {
-      alert(err.data?.message || 'Failed to delete review')
+      if (err?.status !== 403) {
+        alert(err.data?.message || 'Failed to delete review')
+      }
     }
   }
 
@@ -67,7 +70,7 @@ const ReviewCard = ({ review, index, isAdmin }) => {
       <TiltCard maxTilt={8} className="h-full">
         <div className="relative card-glossy bg-white dark:bg-slate-800 p-5 rounded-xl shadow-sm border border-gray-100 dark:border-slate-700 h-full hover:shadow-glossy-lg transition-shadow duration-300 flex flex-col gap-3">
           {/* Admin delete button */}
-          {isAdmin && (
+          {canDelete && (
             <button
               onClick={handleDelete}
               disabled={isDeleting}
@@ -169,7 +172,8 @@ const RatingBar = ({ star, count, total }) => {
 const ReviewsContainer = () => {
   const { data, isLoading } = useGetReviewsQuery({ page: 1, limit: 6 })
   const token = useSelector((s) => s.auth.token)
-  const isAdmin = useSelector((s) => s.auth.user?.role === 'admin')
+  const { can } = usePermissions()
+  const canDelete = can('reviews', 'delete')
 
   const reviews = data?.reviews ?? []
   const total = data?.total ?? 0
@@ -247,7 +251,7 @@ const ReviewsContainer = () => {
         ) : hasRealReviews ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {displayReviews.map((r, i) => (
-              <ReviewCard key={r._id} review={r} index={i} isAdmin={isAdmin} />
+              <ReviewCard key={r._id} review={r} index={i} canDelete={canDelete} />
             ))}
           </div>
         ) : (
