@@ -4,7 +4,7 @@ import { PROCESS_STEPS } from '../../constant/siteData.js'
 
 const ProcessContainer = () => {
   return (
-    <section className="py-12 md:py-16 px-4 md:px-6 bg-white dark:bg-slate-900 transition-colors duration-300 overflow-hidden">
+    <section className="py-8 md:py-12 px-4 md:px-6 bg-white dark:bg-slate-900 transition-colors duration-300 overflow-hidden">
       <div className="max-w-7xl mx-auto">
         <Reveal className="text-center mb-10 md:mb-12">
           <h2 className="text-2xl md:text-3xl font-bold text-slate-900 dark:text-white">Our Process</h2>
@@ -76,7 +76,7 @@ const ProcessContainer = () => {
                     transition={{ duration: 2.4, repeat: Infinity, delay: i * 0.3, ease: 'easeInOut' }}
                     className="absolute inset-0 rounded-full bg-blue-500/40"
                   />
-                  <div className="relative w-14 h-14 mx-auto bg-gradient-to-br from-blue-500 to-blue-700 text-white rounded-full flex items-center justify-center font-bold text-lg shadow-lg shadow-blue-600/40 ring-4 ring-blue-100 dark:ring-slate-800">
+                  <div className="relative w-14 h-14 mx-auto bg-blue-600 text-white rounded-full flex items-center justify-center font-bold text-lg shadow-lg shadow-blue-600/40 ring-4 ring-blue-100 dark:ring-slate-800">
                     {s.step}
                   </div>
                 </motion.div>

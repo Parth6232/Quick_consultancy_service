@@ -26,7 +26,7 @@ const Card = ({ icon, title, desc, serviceId, onClick }) => {
           onKeyDown={handleKeyDown}
           tabIndex={0}
           role="button"
-          className="cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-2xl group h-full bg-gradient-to-br from-slate-800 to-slate-800/60 border border-slate-700/60 p-6 flex flex-col items-start text-left"
+          className="cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-xl group h-full bg-slate-800 border border-slate-700/60 p-6 flex flex-col items-start text-left"
         >
           <motion.div
             whileHover={{ rotate: [0, -10, 10, -6, 0], scale: 1.1 }}

@@ -26,7 +26,7 @@ const ServicesContainer = () => {
   return (
     <section
       id="services"
-      className="py-12 md:py-16 px-4 md:px-6 max-w-7xl mx-auto bg-gray-50 dark:bg-slate-950 transition-colors duration-300"
+      className="py-8 md:py-12 px-4 md:px-6 max-w-7xl mx-auto bg-gray-50 dark:bg-slate-950 transition-colors duration-300"
       style={{ scrollMarginTop: 72 }}
     >
       <Reveal className="text-center mb-8 md:mb-12">
@@ -43,7 +43,7 @@ const ServicesContainer = () => {
             onClick={() => dispatch(setCategory(cat.id))}
             className={`cursor-pointer active:scale-95 px-3 py-2 text-xs md:text-sm whitespace-nowrap rounded-full transition font-medium ${
               active === cat.id
-                ? 'bg-blue-600 text-white shadow-glossy'
+                ? 'bg-blue-600 text-white shadow-sm'
                 : 'text-gray-600 dark:text-gray-400 hover:bg-blue-50 dark:hover:bg-slate-800'
             }`}
           >

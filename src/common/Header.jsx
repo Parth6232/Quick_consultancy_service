@@ -136,7 +136,7 @@ const Header = () => {
 
   return (
     <nav className="sticky top-0 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl shadow-sm z-50 transition-colors duration-300 border-b border-gray-100/80 dark:border-slate-800/80">
-      <div className="max-w-7xl mx-auto px-4 md:px-6 py-3 md:py-4 flex justify-between items-center">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 py-2 md:py-2.5 flex justify-between items-center">
 
         {/* ── Left: hamburger + logo ───────────────────────────────────── */}
         <div className="flex items-center gap-2">
@@ -168,7 +168,7 @@ const Header = () => {
             <div className="hidden sm:flex flex-col">
               <span className="text-xl md:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                 QUICK
-                <span className="bg-gradient-to-r from-blue-600 to-emerald-500 bg-clip-text text-transparent">
+                <span className="text-blue-600 dark:text-blue-400">
                   CONSULTING
                 </span>
               </span>
@@ -249,7 +249,7 @@ const Header = () => {
           <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
             <Link
               to="/about#contact"
-              className="cursor-pointer btn-glossy bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white text-xs md:text-sm font-semibold px-4 md:px-5 py-2 rounded-lg shadow-glossy transition flex items-center gap-1.5"
+              className="cursor-pointer btn-glossy bg-blue-600 hover:bg-blue-700 text-white text-xs md:text-sm font-semibold px-4 md:px-5 py-2 rounded-lg shadow-sm transition flex items-center gap-1.5"
             >
               Get a Quote
               <Icon name="FaPaperPlane" className="text-[10px]" />

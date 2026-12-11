@@ -52,13 +52,12 @@ const AdminDashboardContainer = () => {
   return (
     <section className="py-6 md:py-8 px-4 md:px-6 max-w-7xl mx-auto min-h-screen">
       <Reveal className="mb-6">
-        <div className="inline-flex items-center gap-2 bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs font-semibold px-3 py-1.5 rounded-full mb-3 border border-blue-100 dark:border-blue-500/20">
-          <Icon name="FaCrown" className="text-yellow-500" />
+        <p className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-2">
           Super Admin
-        </div>
+        </p>
         <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white">
           Admin{' '}
-          <span className="bg-gradient-to-r from-blue-600 to-emerald-500 bg-clip-text text-transparent">
+          <span className="text-blue-600 dark:text-blue-400">
             Dashboard
           </span>
         </h1>
@@ -78,7 +77,7 @@ const AdminDashboardContainer = () => {
               onClick={() => setTab(tab.key)}
               className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
                 isActive
-                  ? 'bg-gradient-to-r from-blue-600 to-emerald-500 text-white shadow-glossy'
+                  ? 'bg-blue-600 text-white shadow-sm'
                   : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-gray-300 border border-gray-100 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700'
               }`}
             >

@@ -657,7 +657,7 @@ const ImageCropperModal = ({
                 type="button"
                 onClick={handleApply}
                 disabled={isExporting || isLoading || loadError}
-                className="px-5 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-blue-600 to-emerald-500 hover:from-blue-500 hover:to-emerald-400 shadow-glossy transition active:scale-95 disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
+                className="px-5 py-2 rounded-xl text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition active:scale-95 disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
               >
                 {isExporting ? (
                   <>

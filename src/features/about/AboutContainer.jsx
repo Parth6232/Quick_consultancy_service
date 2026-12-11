@@ -21,7 +21,7 @@ const AboutContainer = () => {
     <>
       <section
         id="about"
-        className="py-12 md:py-16 px-4 md:px-6 bg-slate-50 dark:bg-slate-950 transition-colors duration-300"
+        className="py-8 md:py-12 px-4 md:px-6 bg-slate-50 dark:bg-slate-950 transition-colors duration-300"
         style={{ scrollMarginTop: 72 }}
       >
         <div className="max-w-7xl mx-auto">
@@ -67,7 +67,7 @@ const AboutContainer = () => {
           <Reveal delay={0.15} className="lg:col-span-2">
             <TiltCard maxTilt={12} className="max-w-sm mx-auto block">
               <div className="relative aspect-square" style={{ transformStyle: 'preserve-3d' }}>
-                <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-blue-600 to-emerald-500 opacity-90" />
+                <div className="absolute inset-0 rounded-3xl bg-blue-600" />
                 <div className="absolute inset-0 rounded-3xl bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.35),transparent_50%)]" />
                 <div className="relative h-full w-full flex flex-col items-center justify-center text-white p-8 text-center">
                   <motion.div

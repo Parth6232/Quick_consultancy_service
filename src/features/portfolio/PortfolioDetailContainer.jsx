@@ -20,7 +20,7 @@ const buildMediaList = (item) => {
 
 // ── Skeleton ──────────────────────────────────────────────────────────────
 const Skeleton = () => (
-  <section className="min-h-screen py-12 md:py-16 px-4 md:px-6 max-w-7xl mx-auto animate-pulse">
+  <section className="min-h-screen py-6 md:py-8 px-4 md:px-6 max-w-7xl mx-auto animate-pulse">
     <div className="h-4 w-32 bg-gray-200 dark:bg-slate-700 rounded mb-8" />
     <div className="grid lg:grid-cols-[3fr_2fr] gap-8">
       <div className="space-y-4">
@@ -269,7 +269,7 @@ const PortfolioDetailContainer = () => {
         />
       )}
 
-      <section className="min-h-screen py-12 md:py-16 px-4 md:px-6 max-w-7xl mx-auto">
+      <section className="min-h-screen py-6 md:py-8 px-4 md:px-6 max-w-7xl mx-auto">
         {/* Back link */}
         <Link
           to="/portfolio"
@@ -287,7 +287,7 @@ const PortfolioDetailContainer = () => {
             <div className="space-y-4">
               {/* Main viewer */}
               {noMedia ? (
-                <div className="aspect-[4/3] rounded-2xl flex items-center justify-center bg-gradient-to-br from-blue-50 to-emerald-50 dark:from-blue-950 dark:to-emerald-950 border border-gray-100 dark:border-slate-700">
+                <div className="aspect-[4/3] rounded-2xl flex items-center justify-center bg-slate-100 dark:bg-slate-800 border border-gray-100 dark:border-slate-700">
                   <Icon name="FaBriefcase" className="text-6xl text-blue-300 dark:text-blue-700" />
                 </div>
               ) : (
@@ -427,7 +427,7 @@ const PortfolioDetailContainer = () => {
               )}
 
               {item.description ? (
-                <div className="bg-gray-50 dark:bg-slate-800/60 rounded-2xl p-5 border border-gray-100 dark:border-slate-700">
+                <div className="bg-gray-50 dark:bg-slate-800/60 rounded-xl p-5 border border-gray-100 dark:border-slate-700">
                   <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-line">
                     {item.description}
                   </p>
@@ -459,7 +459,7 @@ const PortfolioDetailContainer = () => {
                   href={item.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-emerald-500 hover:from-blue-500 hover:to-emerald-400 text-white text-sm font-semibold px-6 py-3 rounded-xl transition active:scale-95 shadow-lg shadow-blue-500/20"
+                  className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-6 py-3 rounded-xl transition active:scale-95 shadow-sm"
                 >
                   <Icon name="FaLink" />
                   Visit Project

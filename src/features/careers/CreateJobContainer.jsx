@@ -250,7 +250,7 @@ const CreateJobContainer = () => {
   const isActiveChecked = watch('isActive')
 
   return (
-    <section className="max-w-4xl mx-auto px-4 md:px-6 py-12 md:py-16 min-h-screen">
+    <section className="max-w-4xl mx-auto px-4 md:px-6 py-6 md:py-8 min-h-screen">
       <Reveal>
         <Link to="/careers" className="inline-flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400 mb-8 transition-colors">
           <Icon name="FaArrowLeft" /> Back to careers
@@ -537,7 +537,7 @@ const CreateJobContainer = () => {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-emerald-500 hover:from-blue-500 hover:to-emerald-400 shadow-glossy transition active:scale-95 disabled:opacity-70 flex items-center gap-2"
+                className="px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition active:scale-95 disabled:opacity-70 flex items-center gap-2"
               >
                 {isLoading ? (
                   <><Icon name="FaSpinner" className="animate-spin" /> Saving...</>

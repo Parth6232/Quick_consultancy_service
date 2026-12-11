@@ -35,7 +35,7 @@ html {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(120deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 45%);
+  background: none;
   pointer-events: none;
   mix-blend-mode: overlay;
 }
@@ -70,12 +70,11 @@ html {
 
 .hero-glossy {
   position: relative;
-  background: radial-gradient(circle at 20% 20%, rgba(59, 130, 246, 0.35), transparent 45%),
-    radial-gradient(circle at 80% 30%, rgba(16, 185, 129, 0.25), transparent 40%),
-    linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #0b1224 100%);
+  background: #0f172a;
   overflow: hidden;
 }
 .hero-top-sheen {
+  display: none;
   position: absolute;
   top: 0;
   left: 0;
@@ -86,7 +85,7 @@ html {
 }
 
 .topbar-glossy {
-  background: linear-gradient(90deg, #0f172a, #1e293b, #0f172a);
+  background: #0f172a;
 }
 
 .glassy-panel {
@@ -116,14 +115,7 @@ html {
   border-radius: 2rem;
   z-index: 0;
   pointer-events: none;
-  background: conic-gradient(
-    from 0deg,
-    #3b82f6,
-    #ec4899,
-    #eab308,
-    #10b981,
-    #3b82f6
-  );
+  background: conic-gradient(from 0deg, #2563eb, #60a5fa, #2563eb);
   filter: blur(38px);
   opacity: 0.55;
   animation: orbit-spin 10s linear infinite;

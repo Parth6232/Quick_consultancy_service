@@ -54,7 +54,7 @@ const SignupContainer = () => {
       </Reveal>
 
       <Reveal delay={0.08}>
-        <div className="bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-2xl p-6 md:p-8 shadow-sm">
+        <div className="bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-xl p-6 md:p-8 shadow-sm">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
             <div>
               <label className="block text-xs md:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">

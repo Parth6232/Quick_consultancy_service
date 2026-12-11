@@ -30,7 +30,7 @@ const HeroContainer = () => {
   }
 
   return (
-    <header className="hero-glossy text-white py-16 md:py-24 px-4 md:px-6 relative overflow-hidden">
+    <header className="hero-glossy text-white py-10 md:py-16 px-4 md:px-6 relative overflow-hidden">
       <div className="hero-top-sheen" />
 
       <div className="max-w-7xl mx-auto relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-6 items-center">

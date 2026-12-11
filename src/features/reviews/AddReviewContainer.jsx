@@ -107,7 +107,7 @@ const AddReviewContainer = () => {
   }
 
   return (
-    <section className="py-12 md:py-16 px-4 md:px-6 max-w-xl mx-auto min-h-screen">
+    <section className="py-6 md:py-8 px-4 md:px-6 max-w-xl mx-auto min-h-screen">
       <Reveal className="text-center mb-8">
         <h1 className="text-2xl md:text-3xl font-bold text-slate-900 dark:text-white">Write a Review</h1>
         <p className="text-gray-500 dark:text-gray-400 text-sm mt-2">
@@ -117,7 +117,7 @@ const AddReviewContainer = () => {
 
       {done ? (
         <Reveal>
-          <div className="bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-100 dark:border-emerald-500/20 rounded-2xl p-8 text-center">
+          <div className="bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-100 dark:border-emerald-500/20 rounded-xl p-8 text-center">
             <Icon name="FaCheck" className="text-3xl text-emerald-500 mx-auto mb-3" />
             <p className="font-semibold text-slate-900 dark:text-white">Thank you for your review!</p>
             <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Redirecting you home…</p>
@@ -127,7 +127,7 @@ const AddReviewContainer = () => {
         <Reveal delay={0.1}>
           <form
             onSubmit={handleSubmit(onSubmit)}
-            className="bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-2xl p-6 md:p-8 shadow-sm space-y-5"
+            className="bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-xl p-6 md:p-8 shadow-sm space-y-5"
           >
             {/* Rating */}
             <div>

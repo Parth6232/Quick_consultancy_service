@@ -52,10 +52,9 @@ const AdminLoginContainer = () => {
   return (
     <section className="min-h-screen py-12 md:py-20 px-4 md:px-6 max-w-lg mx-auto flex flex-col justify-center">
       <Reveal className="mb-8 text-center">
-        <div className="inline-flex items-center gap-2 bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-semibold px-3 py-1.5 rounded-full mb-4 border border-rose-100 dark:border-rose-500/20">
-          <Icon name="FaUserShield" />
+        <p className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-2">
           Restricted Area
-        </div>
+        </p>
         <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white">
           Admin / Staff Login
         </h1>
@@ -65,7 +64,7 @@ const AdminLoginContainer = () => {
       </Reveal>
 
       <Reveal delay={0.08}>
-        <div className="bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-2xl p-6 md:p-8 shadow-sm">
+        <div className="bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-xl p-6 md:p-8 shadow-sm">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
             <div>
               <label className="block text-xs md:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">

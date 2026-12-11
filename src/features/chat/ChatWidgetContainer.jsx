@@ -183,7 +183,7 @@ const ChatWidgetContainer = () => {
       <button
         onPointerDown={onPointerDown}
         onClick={handleToggleClick}
-        className="cursor-grab active:cursor-grabbing active:scale-95 chat-glow-pulse btn-glossy w-16 h-16 bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-600 rounded-full flex items-center justify-center hover:scale-105 transition relative z-50 select-none shadow-lg"
+        className="cursor-grab active:cursor-grabbing active:scale-95 chat-glow-pulse btn-glossy w-16 h-16 bg-blue-600 hover:bg-blue-700 rounded-full flex items-center justify-center hover:scale-105 transition relative z-50 select-none shadow-lg"
       >
         {open ? (
           <Icon name="FaXmark" className="text-2xl text-white" />

@@ -58,7 +58,7 @@ const HeroShowcase = () => {
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.5, delay: 0.3 + i * 0.08 }}
                 whileHover={{ scale: 1.15 }}
-                className="glassy-panel w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center shadow-xl"
+                className="glassy-panel w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shadow-xl"
                 title={item.label}
               >
                 <Icon name={item.icon} className="text-white text-base sm:text-lg" />
@@ -79,9 +79,9 @@ const HeroShowcase = () => {
           <motion.div
             animate={{ scale: [1, 1.08, 1] }}
             transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute inset-0 rounded-full bg-gradient-to-br from-blue-500 to-emerald-400 blur-xl opacity-60"
+            className="absolute inset-0 rounded-full bg-blue-500 blur-xl opacity-60"
           />
-          <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-blue-600 to-emerald-500 shadow-2xl flex flex-col items-center justify-center text-white">
+          <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-blue-600 shadow-2xl flex flex-col items-center justify-center text-white">
             <Icon name="FaHandshakeAngle" className="text-xl sm:text-2xl mb-0.5" />
             <span className="text-[8px] sm:text-[9px] font-bold uppercase tracking-wide">Your Growth</span>
           </div>

@@ -9,7 +9,7 @@ import usePermissions from '../../hooks/usePermissions.js'
 
 // ── Skeleton Card ──────────────────────────────────────────────────────────
 const SkeletonCard = () => (
-  <div className="rounded-2xl overflow-hidden bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700/60 animate-pulse aspect-[4/3]">
+  <div className="rounded-xl overflow-hidden bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700/60 animate-pulse aspect-[4/3]">
     <div className="h-full bg-gray-200 dark:bg-slate-700" />
   </div>
 )
@@ -20,11 +20,11 @@ const CardFront = ({ item }) => {
   const imgCount = item.images?.length || (item.image ? 1 : 0)
   const vidCount = item.videos?.length || 0
   return (
-  <div className="w-full h-full relative overflow-hidden rounded-2xl bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700/60 shadow-sm">
+  <div className="w-full h-full relative overflow-hidden rounded-xl bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700/60 shadow-sm">
     {cover ? (
       <img src={cover} alt={item.title} className="w-full h-full object-cover" loading="lazy" />
     ) : (
-      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-50 to-emerald-50 dark:from-blue-950 dark:to-emerald-950">
+      <div className="w-full h-full flex items-center justify-center bg-slate-100 dark:bg-slate-800">
         <Icon name="FaBriefcase" className="text-5xl text-blue-300 dark:text-blue-700" />
       </div>
     )}
@@ -65,7 +65,7 @@ const CardFront = ({ item }) => {
 
 // ── Flip Card Back ─────────────────────────────────────────────────────────
 const CardBack = ({ item }) => (
-  <div className="w-full h-full flex flex-col justify-between rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 dark:from-slate-950 dark:via-slate-800 dark:to-slate-950 border border-slate-700 p-4 sm:p-5 shadow-glossy-lg overflow-hidden">
+  <div className="w-full h-full flex flex-col justify-between rounded-xl bg-slate-900 dark:bg-slate-900 border border-slate-700 p-4 sm:p-5 shadow-glossy-lg overflow-hidden">
     {/* Accent lines */}
     <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ background: 'radial-gradient(ellipse at top left, #3b82f6 0%, transparent 60%)' }} />
 
@@ -95,7 +95,7 @@ const CardBack = ({ item }) => (
             target="_blank"
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
-            className="inline-flex items-center gap-1.5 bg-gradient-to-r from-blue-600 to-emerald-500 hover:from-blue-500 hover:to-emerald-400 text-white text-xs font-semibold px-3 py-1.5 rounded-xl transition active:scale-95 shadow-glossy"
+            className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-1.5 rounded-xl transition active:scale-95 shadow-sm"
           >
             <Icon name="FaLink" className="text-[10px]" />
             Visit Project
@@ -174,16 +174,15 @@ const PortfolioListContainer = () => {
   const canDelete = can('portfolio', 'delete')
 
   return (
-    <section className="py-12 md:py-16 px-4 md:px-6 max-w-7xl mx-auto min-h-screen">
+    <section className="py-6 md:py-8 px-4 md:px-6 max-w-7xl mx-auto min-h-screen">
       {/* Header */}
-      <Reveal className="text-center mb-10 md:mb-14">
-        <div className="inline-flex items-center gap-2 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-semibold px-3 py-1.5 rounded-full mb-4 border border-emerald-100 dark:border-emerald-500/20">
-          <Icon name="FaBriefcase" />
+      <Reveal className="text-center mb-6 md:mb-8">
+        <p className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-2">
           Portfolio
-        </div>
+        </p>
         <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white mb-3">
           Our{' '}
-          <span className="bg-gradient-to-r from-blue-600 to-emerald-500 bg-clip-text text-transparent">
+          <span className="text-blue-600 dark:text-blue-400">
             Work & Projects
           </span>
         </h1>
@@ -194,7 +193,7 @@ const PortfolioListContainer = () => {
           <div className="mt-4">
             <Link
               to="/portfolio/add"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-emerald-500 hover:from-blue-500 hover:to-emerald-400 px-5 py-2.5 rounded-xl shadow-glossy transition active:scale-95"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 px-5 py-2.5 rounded-xl shadow-sm transition active:scale-95"
             >
               <Icon name="FaPlus" className="text-xs" />
               Add Project

@@ -24,7 +24,7 @@ const UsersTab = () => {
 
   if (isError) {
     return (
-      <div className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 p-10 text-center">
+      <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-10 text-center">
         <p className="text-sm font-semibold text-slate-800 dark:text-white mb-4">Failed to load users</p>
         <button type="button" onClick={refetch}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">
@@ -36,7 +36,7 @@ const UsersTab = () => {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 p-5 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-5 shadow-sm">
         <div>
           <h2 className="text-base font-bold text-slate-900 dark:text-white">Registered Users</h2>
           <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
@@ -56,20 +56,20 @@ const UsersTab = () => {
       </div>
 
       {isLoading ? (
-        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 p-6 space-y-4 animate-pulse">
+        <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-6 space-y-4 animate-pulse">
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} className="h-14 rounded-xl bg-gray-100 dark:bg-slate-700/60" />
           ))}
         </div>
       ) : users.length === 0 ? (
-        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 p-14 text-center">
+        <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-14 text-center">
           <Icon name="FaUsers" className="text-4xl text-gray-300 dark:text-slate-600 mx-auto mb-3" />
           <p className="text-base font-bold text-slate-800 dark:text-white">
             {search ? 'No users match your search' : 'No users registered yet'}
           </p>
         </div>
       ) : (
-        <div className={`bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 overflow-hidden shadow-sm transition-opacity ${isFetching ? 'opacity-60' : ''}`}>
+        <div className={`bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 overflow-hidden shadow-sm transition-opacity ${isFetching ? 'opacity-60' : ''}`}>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-50 dark:bg-slate-900/50 text-xs uppercase font-bold text-slate-500 dark:text-gray-400 border-b border-gray-100 dark:border-slate-700">

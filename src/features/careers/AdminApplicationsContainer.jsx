@@ -254,13 +254,12 @@ const AdminApplicationsContainer = () => {
   )
 
   return (
-    <section className="py-12 md:py-16 px-4 md:px-6 max-w-7xl mx-auto min-h-screen">
+    <section className="py-6 md:py-8 px-4 md:px-6 max-w-7xl mx-auto min-h-screen">
       <Reveal className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
-          <div className="inline-flex items-center gap-2 bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs font-semibold px-3 py-1.5 rounded-full mb-3 border border-blue-100 dark:border-blue-500/20">
-            <Icon name="FaUsers" />
+          <p className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-2">
             Dashboard
-          </div>
+          </p>
           <h1 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white">
             Job Applications
           </h1>

@@ -43,7 +43,7 @@ const JobDetailContainer = () => {
 
   if (isLoading) {
     return (
-      <div className="max-w-6xl mx-auto px-4 md:px-6 py-12 md:py-20 animate-pulse min-h-screen">
+      <div className="max-w-6xl mx-auto px-4 md:px-6 py-6 md:py-10 animate-pulse min-h-screen">
         <div className="h-8 bg-gray-200 dark:bg-slate-700 rounded w-1/4 mb-8" />
         <div className="h-12 bg-gray-200 dark:bg-slate-700 rounded w-3/4 mb-6" />
         <div className="flex gap-4 mb-12">
@@ -56,7 +56,7 @@ const JobDetailContainer = () => {
              <div className="h-4 bg-gray-200 dark:bg-slate-700 rounded w-full" />
              <div className="h-4 bg-gray-200 dark:bg-slate-700 rounded w-5/6" />
           </div>
-          <div className="h-96 bg-gray-200 dark:bg-slate-700 rounded-2xl" />
+          <div className="h-96 bg-gray-200 dark:bg-slate-700 rounded-xl" />
         </div>
       </div>
     )
@@ -76,7 +76,7 @@ const JobDetailContainer = () => {
   }
 
   return (
-    <section className="max-w-[1400px] mx-auto px-4 md:px-6 py-12 md:py-20 min-h-screen">
+    <section className="max-w-[1400px] mx-auto px-4 md:px-6 py-6 md:py-10 min-h-screen">
       <Reveal>
         <Link to="/careers" className="inline-flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400 mb-8 transition-colors">
           <Icon name="FaArrowLeft" /> Back to all jobs
@@ -260,7 +260,7 @@ const JobDetailContainer = () => {
           </Reveal>
 
           <Reveal delay={0.3}>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 p-6 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-gray-100 dark:border-slate-700/60">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 p-6 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-gray-100 dark:border-slate-700/60">
               <div>
                 <h3 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Experience</h3>
                 <p className="text-slate-900 dark:text-white font-medium">{job.experience || 'Not specified'}</p>
@@ -297,7 +297,7 @@ const JobDetailContainer = () => {
             {job.isActive ? (
               <ApplyForm jobId={job._id} />
             ) : (
-              <div className="bg-gray-50 dark:bg-slate-800 rounded-2xl p-8 text-center border border-gray-200 dark:border-slate-700">
+              <div className="bg-gray-50 dark:bg-slate-800 rounded-xl p-8 text-center border border-gray-200 dark:border-slate-700">
                 <div className="w-16 h-16 bg-gray-200 dark:bg-slate-700 text-gray-500 dark:text-gray-400 rounded-full flex items-center justify-center mx-auto mb-4">
                   <Icon name="FaLock" className="text-2xl" />
                 </div>

@@ -208,7 +208,7 @@ const ReviewsContainer = () => {
         {/* Rating summary (only when real reviews exist) */}
         {!isLoading && hasRealReviews && (
           <Reveal delay={0.05}>
-            <div className="flex flex-col sm:flex-row gap-6 mb-10 bg-gray-50 dark:bg-slate-800/50 rounded-2xl p-5 border border-gray-100 dark:border-slate-700">
+            <div className="flex flex-col sm:flex-row gap-6 mb-10 bg-gray-50 dark:bg-slate-800/50 rounded-xl p-5 border border-gray-100 dark:border-slate-700">
               {/* Big average */}
               <div className="flex flex-col items-center justify-center gap-1 shrink-0 min-w-[100px]">
                 <span className="text-5xl font-extrabold text-slate-900 dark:text-white">{avg}</span>
@@ -235,7 +235,7 @@ const ReviewsContainer = () => {
           <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
             <Link
               to={token ? '/reviews/write' : '/login'}
-              className="inline-flex items-center gap-2 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-emerald-500 hover:from-blue-500 hover:to-emerald-400 px-5 py-2.5 rounded-xl shadow-glossy transition active:scale-95 btn-glossy"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 px-5 py-2.5 rounded-xl shadow-sm transition active:scale-95 btn-glossy"
             >
               <Icon name="FaStar" className="text-xs" />
               {token ? 'Write a Review' : 'Log In to Write a Review'}

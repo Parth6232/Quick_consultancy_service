@@ -116,7 +116,7 @@ const BlogDetailContainer = () => {
   })
 
   return (
-    <article className="max-w-3xl mx-auto px-4 md:px-6 py-10 md:py-14 min-h-screen">
+    <article className="max-w-3xl mx-auto px-4 md:px-6 py-6 md:py-8 min-h-screen">
       {/* Back + Admin actions */}
       <div className="flex items-center justify-between mb-8">
         <Link
@@ -169,7 +169,7 @@ const BlogDetailContainer = () => {
             className="w-full h-auto max-h-[560px] object-contain bg-gray-100 dark:bg-slate-800 rounded-2xl mb-8 shadow-glossy-lg"
           />
         ) : (
-          <div className="w-full h-48 flex items-center justify-center rounded-2xl bg-gradient-to-br from-blue-50 to-emerald-50 dark:from-blue-950 dark:to-emerald-950 mb-8">
+          <div className="w-full h-48 flex items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800 mb-8">
             <Icon name="FaNewspaper" className="text-6xl text-blue-300 dark:text-blue-700" />
           </div>
         )}
@@ -271,7 +271,7 @@ const BlogDetailContainer = () => {
               className="bg-gray-50 dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-xl p-4"
             >
               <div className="flex items-center gap-2 mb-1.5">
-                <div className="w-7 h-7 rounded-full bg-gradient-to-br from-blue-500 to-emerald-500 flex items-center justify-center text-white text-xs font-bold">
+                <div className="w-7 h-7 rounded-full bg-blue-600 flex items-center justify-center text-white text-xs font-bold">
                   {c.name?.[0]?.toUpperCase() ?? '?'}
                 </div>
                 <span className="font-semibold text-sm text-slate-900 dark:text-white">{c.name}</span>
@@ -289,7 +289,7 @@ const BlogDetailContainer = () => {
       <Reveal delay={0.3}>
         {!token ? (
           // Not logged in — show login prompt
-          <div className="bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-500/20 rounded-2xl p-6 text-center">
+          <div className="bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-500/20 rounded-xl p-6 text-center">
             <Icon name="FaCommentDots" className="text-3xl text-blue-400 mx-auto mb-3" />
             <p className="font-semibold text-slate-900 dark:text-white mb-1">Want to join the conversation?</p>
             <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">Log in to leave a comment.</p>
@@ -310,7 +310,7 @@ const BlogDetailContainer = () => {
           </div>
         ) : (
           // Logged in — show comment form (name-free, comes from JWT)
-          <div className="bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-2xl p-6 shadow-sm">
+          <div className="bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-xl p-6 shadow-sm">
             <h3 className="font-bold text-slate-900 dark:text-white mb-4 text-base">Leave a Comment</h3>
             <form onSubmit={handleComment} className="space-y-4">
               <div>

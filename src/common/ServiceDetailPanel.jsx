@@ -225,13 +225,13 @@ const ServiceDetailPanel = ({ serviceId, onClose }) => {
               <div className="flex flex-col sm:flex-row gap-3">
                 <button
                   onClick={handleConsultationClick}
-                  className="flex-1 btn-glossy bg-gradient-to-r from-blue-600 to-emerald-500 hover:from-blue-500 hover:to-emerald-400 text-white font-semibold py-3 rounded-xl shadow-glossy transition flex items-center justify-center gap-2"
+                  className="flex-1 btn-glossy bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2"
                 >
                   Get Free Consultation <Icon name="FaArrowLeft" className="rotate-135 text-xs" />
                 </button>
                 <button
                   onClick={handleWhatsappClick}
-                  className="sm:w-auto w-full btn-glossy bg-[#25D366] hover:bg-[#20bd5a] text-white font-semibold py-3 px-6 rounded-xl shadow-glossy transition flex items-center justify-center gap-2"
+                  className="sm:w-auto w-full btn-glossy bg-[#25D366] hover:bg-[#20bd5a] text-white font-semibold py-3 px-6 rounded-xl shadow-sm transition flex items-center justify-center gap-2"
                 >
                   <Icon name="FaWhatsapp" className="text-lg" /> Chat
                 </button>

@@ -375,7 +375,7 @@ const AddPortfolioContainer = () => {
   const totalImages = imageItems.length
 
   return (
-    <section className="min-h-screen py-12 md:py-16 px-4 md:px-6 max-w-2xl mx-auto">
+    <section className="min-h-screen py-6 md:py-8 px-4 md:px-6 max-w-2xl mx-auto">
       <Link
         to="/portfolio"
         className="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition mb-8 group"
@@ -387,10 +387,9 @@ const AddPortfolioContainer = () => {
       </Link>
 
       <Reveal className="mb-8">
-        <div className="inline-flex items-center gap-2 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-semibold px-3 py-1.5 rounded-full mb-3 border border-emerald-100 dark:border-emerald-500/20">
-          <Icon name={isEditMode ? 'FaPenToSquare' : 'FaPlus'} />
+        <p className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-2">
           {isEditMode ? 'Editing Project' : 'New Project'}
-        </div>
+        </p>
         <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white">
           {isEditMode ? 'Edit Portfolio Project' : 'Add a Portfolio Project'}
         </h1>
@@ -402,7 +401,7 @@ const AddPortfolioContainer = () => {
       <Reveal delay={0.08}>
         <form
           onSubmit={handleSubmit}
-          className="bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-2xl p-6 md:p-8 shadow-sm space-y-5"
+          className="bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-xl p-6 md:p-8 shadow-sm space-y-5"
         >
           {FIELDS.map((f) => (
             <div key={f.id}>

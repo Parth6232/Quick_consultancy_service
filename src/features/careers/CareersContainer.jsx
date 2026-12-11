@@ -13,7 +13,7 @@ import usePermissions from '../../hooks/usePermissions.js'
 
 // ── Skeleton Card ──────────────────────────────────────────────────────────
 const SkeletonCard = () => (
-  <div className="rounded-2xl overflow-hidden bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700/60 animate-pulse flex flex-col">
+  <div className="rounded-xl overflow-hidden bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700/60 animate-pulse flex flex-col">
     <div className="aspect-[2/1] w-full bg-gray-200 dark:bg-slate-700 shrink-0" />
     <div className="h-[376px] p-5 flex flex-col shrink-0">
       <div className="h-14 space-y-2 mb-2">
@@ -115,11 +115,11 @@ const JobCard = ({ job, index, canEdit, canDelete, onShare }) => {
       <div className="relative h-full">
         <TiltCard maxTilt={5} className="h-full">
           <GradientBorderCard
-            rounded="rounded-2xl"
+            rounded="rounded-xl"
             className="shadow-sm hover:shadow-glossy-lg transition-shadow duration-300 h-full"
             innerClassName="h-full"
           >
-            <div className="group relative bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700/60 rounded-2xl overflow-hidden flex flex-col">
+            <div className="group relative bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700/60 rounded-xl overflow-hidden flex flex-col">
               {/* Image area */}
               <div className="relative aspect-[2/1] w-full shrink-0 overflow-hidden">
                 {job.coverImage ? (
@@ -130,7 +130,7 @@ const JobCard = ({ job, index, canEdit, canDelete, onShare }) => {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full bg-gradient-to-br from-blue-600 to-emerald-500 flex items-center justify-center">
+                  <div className="w-full h-full bg-blue-600 flex items-center justify-center">
                     <Icon name="FaBriefcase" className="text-5xl text-white/80" />
                   </div>
                 )}
@@ -338,13 +338,12 @@ const CareersContainer = () => {
   })
 
   return (
-    <section className="py-12 md:py-16 px-4 md:px-6 max-w-7xl mx-auto min-h-screen">
+    <section className="py-6 md:py-8 px-4 md:px-6 max-w-7xl mx-auto min-h-screen">
       {/* Header */}
-      <Reveal className="text-center mb-10 md:mb-14">
-        <div className="inline-flex items-center gap-2 bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs font-semibold px-3 py-1.5 rounded-full mb-4 border border-blue-100 dark:border-blue-500/20">
-          <Icon name="FaBriefcase" />
+      <Reveal className="text-center mb-6 md:mb-8">
+        <p className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-2">
           Careers
-        </div>
+        </p>
         <h1 className="text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white mb-4 tracking-tight">
           Join our <span className="text-blue-600 dark:text-blue-400">Team</span>
         </h1>
@@ -380,7 +379,7 @@ const CareersContainer = () => {
           {canCreate && (
             <Link
               to="/careers/create"
-              className="w-full md:w-auto inline-flex justify-center items-center gap-2 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-emerald-500 hover:from-blue-500 hover:to-emerald-400 px-6 py-2.5 rounded-xl shadow-glossy transition active:scale-95 shrink-0"
+              className="w-full md:w-auto inline-flex justify-center items-center gap-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 px-6 py-2.5 rounded-xl shadow-sm transition active:scale-95 shrink-0"
             >
               <Icon name="FaPlus" className="text-xs" />
               Post a Job

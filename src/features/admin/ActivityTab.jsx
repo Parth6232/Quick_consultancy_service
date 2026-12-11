@@ -127,7 +127,7 @@ const ActivitySkeleton = () => (
     {Array.from({ length: 6 }).map((_, i) => (
       <div
         key={i}
-        className="h-20 bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700"
+        className="h-20 bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700"
       />
     ))}
   </div>
@@ -192,7 +192,7 @@ const ActivityTab = ({ actorFilter = '', onActorFilterChange }) => {
   return (
     <div className="space-y-5">
       {/* Filters */}
-      <div className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 p-4 md:p-5 shadow-sm space-y-3">
+      <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-4 md:p-5 shadow-sm space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
           <div className="relative lg:col-span-2">
             <Icon name="FaSearch" className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs" />
@@ -310,7 +310,7 @@ const ActivityTab = ({ actorFilter = '', onActorFilterChange }) => {
       {isLoading ? (
         <ActivitySkeleton />
       ) : isError ? (
-        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 p-10 text-center">
+        <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-10 text-center">
           <Icon name="FaXmark" className="text-3xl text-red-400 mx-auto mb-3" />
           <p className="text-sm font-semibold text-slate-800 dark:text-white mb-1">
             Failed to load activity log
@@ -327,7 +327,7 @@ const ActivityTab = ({ actorFilter = '', onActorFilterChange }) => {
           </button>
         </div>
       ) : logs.length === 0 ? (
-        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 p-14 text-center">
+        <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-14 text-center">
           <Icon name="FaClockRotateLeft" className="text-4xl text-gray-300 dark:text-slate-600 mx-auto mb-3" />
           <p className="text-base font-bold text-slate-800 dark:text-white mb-1">
             No activity yet
@@ -353,7 +353,7 @@ const ActivityTab = ({ actorFilter = '', onActorFilterChange }) => {
             return (
               <div
                 key={log._id}
-                className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 p-4 md:p-5 shadow-sm"
+                className="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-4 md:p-5 shadow-sm"
               >
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div className="flex items-start gap-3 min-w-0">
@@ -436,7 +436,7 @@ const ActivityTab = ({ actorFilter = '', onActorFilterChange }) => {
 
       {/* Pagination */}
       {pages > 1 && (
-        <div className="flex items-center justify-between bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 px-5 py-3.5 text-xs">
+        <div className="flex items-center justify-between bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 px-5 py-3.5 text-xs">
           <span className="text-gray-500 dark:text-gray-400">
             Page <strong className="text-slate-900 dark:text-white">{currentPage}</strong> of{' '}
             <strong className="text-slate-900 dark:text-white">{pages}</strong> ({total} entries)

@@ -128,7 +128,7 @@ const ApplyForm = ({ jobId }) => {
   }
 
   return (
-    <div className="w-full bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700/60 p-5 sm:p-6 lg:p-8">
+    <div className="w-full bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-100 dark:border-slate-700/60 p-5 sm:p-6 lg:p-8">
       <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-2">
         <Icon name="FaPaperPlane" className="text-blue-500" /> Apply for this Job
       </h3>
@@ -318,7 +318,7 @@ const ApplyForm = ({ jobId }) => {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full mt-4 bg-gradient-to-r from-blue-600 to-emerald-500 hover:from-blue-500 hover:to-emerald-400 text-white font-semibold py-3 px-6 rounded-xl shadow-glossy transition active:scale-95 disabled:opacity-70 flex items-center justify-center gap-2"
+          className="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-xl shadow-sm transition active:scale-95 disabled:opacity-70 flex items-center justify-center gap-2"
         >
           {isLoading ? (
             <>

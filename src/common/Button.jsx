@@ -1,6 +1,6 @@
 const VARIANTS = {
   primary:
-    'bg-blue-600 hover:bg-blue-700 text-white shadow-glossy',
+    'bg-blue-600 hover:bg-blue-700 text-white shadow-sm',
   emerald:
     'bg-emerald-500 hover:bg-emerald-600 text-white shadow-[0_0_15px_rgba(16,185,129,0.35)]',
   ghost:

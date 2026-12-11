@@ -100,7 +100,7 @@ const MobileSidebar = ({ open, onClose }) => {
                     {active && (
                       <span
                         aria-hidden="true"
-                        className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-gradient-to-b from-blue-600 to-emerald-500"
+                        className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-blue-600"
                       />
                     )}
                     <Icon name={link.icon} className="text-blue-600 dark:text-blue-400 shrink-0" />

@@ -6,7 +6,7 @@ import timeAgo from '../../utils/timeAgo.js'
 import { formatExactTime, getModuleLabel } from './adminConstants.js'
 
 const StatCard = ({ label, value, sub, icon, accent }) => (
-  <div className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 p-5 shadow-sm">
+  <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-5 shadow-sm">
     <div className="flex items-start justify-between gap-3">
       <div>
         <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
@@ -28,12 +28,12 @@ const OverviewSkeleton = () => (
   <div className="space-y-6 animate-pulse">
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       {Array.from({ length: 4 }).map((_, i) => (
-        <div key={i} className="h-28 bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700" />
+        <div key={i} className="h-28 bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700" />
       ))}
     </div>
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div className="h-64 bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700" />
-      <div className="h-64 bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700" />
+      <div className="h-64 bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700" />
+      <div className="h-64 bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700" />
     </div>
   </div>
 )
@@ -89,7 +89,7 @@ const OverviewTab = ({ onSelectActor }) => {
 
   if (isSummaryError) {
     return (
-      <div className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 p-10 text-center">
+      <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-10 text-center">
         <Icon name="FaXmark" className="text-3xl text-red-400 mx-auto mb-3" />
         <p className="text-sm font-semibold text-slate-800 dark:text-white mb-1">
           Failed to load activity overview
@@ -148,7 +148,7 @@ const OverviewTab = ({ onSelectActor }) => {
       {/* Breakdown + Team activity */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Activity by module */}
-        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 p-5 md:p-6 shadow-sm">
+        <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-5 md:p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
@@ -188,7 +188,7 @@ const OverviewTab = ({ onSelectActor }) => {
                           </div>
                           <div className="mt-1 h-1.5 w-24 rounded-full bg-gray-100 dark:bg-slate-700 overflow-hidden">
                             <div
-                              className="h-full rounded-full bg-gradient-to-r from-blue-600 to-emerald-500"
+                              className="h-full rounded-full bg-blue-600"
                               style={{ width: `${Math.round((row.total / maxModuleTotal) * 100)}%` }}
                             />
                           </div>
@@ -241,7 +241,7 @@ const OverviewTab = ({ onSelectActor }) => {
         </div>
 
         {/* Team activity */}
-        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 p-5 md:p-6 shadow-sm">
+        <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-5 md:p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="text-base font-bold text-slate-900 dark:text-white">

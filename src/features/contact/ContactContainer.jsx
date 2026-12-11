@@ -9,7 +9,7 @@ const contactLinks = [
     title: 'Office Address',
     value: CONTACT.address,
     href: CONTACT.mapsUrl,
-    badgeBg: 'bg-gradient-to-br from-blue-600 to-indigo-600',
+    badgeBg: 'bg-blue-600',
     fullWidth: true,
   },
   {
@@ -17,42 +17,42 @@ const contactLinks = [
     title: 'Direct Phone',
     value: CONTACT.phone,
     href: CONTACT.phoneHref,
-    badgeBg: 'bg-gradient-to-br from-blue-600 to-blue-500',
+    badgeBg: 'bg-blue-600',
   },
   {
     icon: 'FaEnvelope',
     title: 'Email',
     value: CONTACT.email,
     href: `mailto:${CONTACT.email}`,
-    badgeBg: 'bg-gradient-to-br from-blue-600 to-blue-500',
+    badgeBg: 'bg-blue-600',
   },
   {
     icon: 'FaLinkedin',
     title: 'LinkedIn',
     value: 'LinkedIn',
     href: CONTACT.linkedin,
-    badgeBg: 'bg-gradient-to-br from-blue-600 to-blue-700',
+    badgeBg: 'bg-blue-600',
   },
   {
     icon: 'FaFacebook',
     title: 'Facebook',
     value: 'facebook.com/QuickConsultingServices',
     href: CONTACT.facebook,
-    badgeBg: 'bg-gradient-to-br from-blue-600 to-blue-700',
+    badgeBg: 'bg-blue-600',
   },
   {
     icon: 'FaInstagram',
     title: 'Instagram',
     value: '@quick_consulting_services',
     href: CONTACT.instagram,
-    badgeBg: 'bg-gradient-to-br from-pink-500 to-rose-600',
+    badgeBg: 'bg-pink-600',
   },
   {
     icon: 'FaYoutube',
     title: 'YouTube',
     value: '@quick_consulting',
     href: CONTACT.youtube,
-    badgeBg: 'bg-gradient-to-br from-red-600 to-red-500',
+    badgeBg: 'bg-red-600',
   },
 ]
 
@@ -114,7 +114,7 @@ const ContactContainer = () => {
                 href={CONTACT.whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-glossy inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-glossy transition active:scale-95 w-full sm:w-auto"
+                className="btn-glossy inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-sm transition active:scale-95 w-full sm:w-auto"
               >
                 <Icon name="FaWhatsapp" className="text-lg" />
                 Chat on WhatsApp

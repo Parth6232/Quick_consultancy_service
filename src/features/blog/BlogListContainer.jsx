@@ -178,16 +178,15 @@ const BlogListContainer = () => {
   const [sharePost, setSharePost] = useState(null)
 
   return (
-    <section className="py-12 md:py-16 px-4 md:px-6 max-w-7xl mx-auto min-h-screen">
+    <section className="py-6 md:py-8 px-4 md:px-6 max-w-7xl mx-auto min-h-screen">
       {/* Header */}
-      <Reveal className="text-center mb-10 md:mb-14">
-        <div className="inline-flex items-center gap-2 bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs font-semibold px-3 py-1.5 rounded-full mb-4 border border-blue-100 dark:border-blue-500/20">
-          <Icon name="FaNewspaper" />
+      <Reveal className="text-center mb-6 md:mb-8">
+        <p className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-2">
           Our Blog
-        </div>
+        </p>
         <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white mb-3">
           Insights &{' '}
-          <span className="bg-gradient-to-r from-blue-600 to-emerald-500 bg-clip-text text-transparent">
+          <span className="text-blue-600 dark:text-blue-400">
             Expert Advice
           </span>
         </h1>
@@ -198,7 +197,7 @@ const BlogListContainer = () => {
           <div className="mt-4">
             <Link
               to="/blog/create"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-emerald-500 hover:from-blue-500 hover:to-emerald-400 px-5 py-2.5 rounded-xl shadow-glossy transition active:scale-95"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 px-5 py-2.5 rounded-xl shadow-sm transition active:scale-95"
             >
               <Icon name="FaPlus" className="text-xs" />
               Write a Post

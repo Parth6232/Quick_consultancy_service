@@ -21,7 +21,7 @@ const FaqContainer = () => {
           <motion.div
             animate={{ y: [0, -6, 0] }}
             transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-            className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center mx-auto mb-4 shadow-sm"
+            className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center mx-auto mb-4 shadow-sm"
           >
             <Icon name="FaCommentDots" className="text-xl" />
           </motion.div>
@@ -40,12 +40,6 @@ const FaqContainer = () => {
                       isOpen ? 'border-l-blue-600 shadow-glossy-lg' : 'border-l-transparent shadow-sm'
                     } border-y border-r border-gray-200 dark:border-slate-700 rounded-lg transition-all duration-300`}
                   >
-                    {isOpen && (
-                      <motion.span
-                        layoutId="faq-glow"
-                        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-blue-500/5 via-transparent to-emerald-500/5"
-                      />
-                    )}
                     <button
                       onClick={() => dispatch(toggleFaq(i))}
                       className="relative cursor-pointer w-full px-6 py-4 text-left flex justify-between items-center gap-4 font-bold text-slate-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition outline-none"

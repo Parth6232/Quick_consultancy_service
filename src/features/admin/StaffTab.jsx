@@ -72,7 +72,7 @@ const ActiveToggle = ({ member, disabled, onToggle }) => (
 )
 
 const StaffSkeleton = () => (
-  <div className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 p-6 space-y-4 animate-pulse">
+  <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-6 space-y-4 animate-pulse">
     {Array.from({ length: 4 }).map((_, i) => (
       <div key={i} className="h-16 rounded-xl bg-gray-100 dark:bg-slate-700/60" />
     ))}
@@ -121,7 +121,7 @@ const StaffTab = () => {
 
   if (isCatalogError || isStaffError) {
     return (
-      <div className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 p-10 text-center">
+      <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-10 text-center">
         <Icon name="FaXmark" className="text-3xl text-red-400 mx-auto mb-3" />
         <p className="text-sm font-semibold text-slate-800 dark:text-white mb-1">
           Failed to load staff & permissions
@@ -146,7 +146,7 @@ const StaffTab = () => {
   return (
     <div className="space-y-5">
       {/* Top bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 p-5 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-5 shadow-sm">
         <div>
           <h2 className="text-base font-bold text-slate-900 dark:text-white">
             Staff Accounts & Access Control
@@ -158,7 +158,7 @@ const StaffTab = () => {
         <button
           type="button"
           onClick={() => setModalState({ open: true, staff: null })}
-          className="inline-flex items-center justify-center gap-2 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-emerald-500 hover:from-blue-500 hover:to-emerald-400 px-5 py-2.5 rounded-xl shadow-glossy transition active:scale-95 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 px-5 py-2.5 rounded-xl shadow-sm transition active:scale-95 cursor-pointer"
         >
           <Icon name="FaUserPlus" className="text-xs" />
           Add Staff
@@ -166,7 +166,7 @@ const StaffTab = () => {
       </div>
 
       {staffList.length === 0 ? (
-        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 p-14 text-center">
+        <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-14 text-center">
           <Icon name="FaUsers" className="text-4xl text-gray-300 dark:text-slate-600 mx-auto mb-3" />
           <p className="text-base font-bold text-slate-800 dark:text-white mb-1">
             No staff members yet
@@ -185,7 +185,7 @@ const StaffTab = () => {
       ) : (
         <>
           {/* Desktop table */}
-          <div className="hidden lg:block bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 overflow-hidden shadow-sm">
+          <div className="hidden lg:block bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 overflow-hidden shadow-sm">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead className="bg-slate-50 dark:bg-slate-900/50 text-xs uppercase font-bold text-slate-500 dark:text-gray-400 border-b border-gray-100 dark:border-slate-700">
@@ -278,7 +278,7 @@ const StaffTab = () => {
             {staffList.map((member) => (
               <div
                 key={member._id}
-                className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 p-4 space-y-3 shadow-sm"
+                className="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-4 space-y-3 shadow-sm"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">

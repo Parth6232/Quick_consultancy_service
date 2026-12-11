@@ -104,7 +104,7 @@ const ConsultationForm = () => {
   return (
     <div
       id="consultation-form"
-      className="form-float-card glassy-panel relative z-[15] w-full rounded-2xl p-7 md:p-9 shadow-glossy-lg"
+      className="form-float-card glassy-panel relative z-[15] w-full rounded-xl p-7 md:p-9 shadow-glossy-lg"
       style={{ scrollMarginTop: 96 }}
     >
       <h3 className="text-lg md:text-xl font-bold mb-5 text-white">Request a Consultation</h3>

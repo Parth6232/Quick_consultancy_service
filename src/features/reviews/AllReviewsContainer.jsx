@@ -181,7 +181,7 @@ const AllReviewsContainer = () => {
       {/* Rating summary */}
       {total > 0 && !isLoading && (
         <Reveal>
-          <div className="flex flex-col sm:flex-row gap-6 mb-10 bg-gray-50 dark:bg-slate-800/50 rounded-2xl p-5 border border-gray-100 dark:border-slate-700">
+          <div className="flex flex-col sm:flex-row gap-6 mb-10 bg-gray-50 dark:bg-slate-800/50 rounded-xl p-5 border border-gray-100 dark:border-slate-700">
             <div className="flex flex-col items-center justify-center gap-1 shrink-0 min-w-[100px]">
               <span className="text-5xl font-extrabold text-slate-900 dark:text-white">{avg}</span>
               <div className="flex gap-0.5 text-emerald-500">
@@ -229,7 +229,7 @@ const AllReviewsContainer = () => {
             whileTap={{ scale: 0.96 }}
             onClick={() => setPage((p) => p + 1)}
             disabled={isFetching}
-            className="cursor-pointer btn-glossy bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white text-sm font-semibold px-6 py-2.5 rounded-xl shadow-glossy transition disabled:opacity-60 disabled:cursor-not-allowed"
+            className="cursor-pointer btn-glossy bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-6 py-2.5 rounded-xl shadow-sm transition disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {isFetching ? (
               <span className="inline-flex items-center gap-2">
@@ -256,7 +256,7 @@ const AllReviewsContainer = () => {
         <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
           <Link
             to={token ? '/reviews/write' : '/login'}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-emerald-500 hover:from-blue-500 hover:to-emerald-400 px-5 py-2.5 rounded-xl shadow-glossy transition active:scale-95 btn-glossy"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 px-5 py-2.5 rounded-xl shadow-sm transition active:scale-95 btn-glossy"
           >
             <Icon name="FaStar" className="text-xs" />
             {token ? 'Write a Review' : 'Log In to Write a Review'}

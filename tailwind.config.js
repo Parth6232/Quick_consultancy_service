@@ -18,8 +18,8 @@ export default {
         sans: ['Inter', 'ui-sans-serif', 'system-ui', 'Noto Sans Devanagari', 'sans-serif'],
       },
       boxShadow: {
-        glossy: '0 8px 30px rgba(37, 99, 235, 0.15)',
-        'glossy-lg': '0 20px 60px rgba(2, 6, 23, 0.35)',
+        glossy: '0 1px 3px rgba(15,23,42,0.12)',
+        'glossy-lg': '0 8px 24px rgba(2,6,23,0.18)',
       },
       backgroundImage: {
         'glossy-sheen':
